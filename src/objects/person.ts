@@ -2,7 +2,7 @@ import { BASE, Element, define, draw, name, outline, paint, picture, sheet } fro
 
 type Hair = 'short' | 'long' | 'bun' | 'curly' | 'ponytail' | 'mohawk' | 'scarf' | 'cap' | 'bald' | 'none'
 
-/** Hair and skin are their own; clothes follow the palette. First drawn for the game TripSafety Simulation. */
+/** Hair and skin are their own; clothes follow the palette. First drawn for the game Panic Passport. */
 export const PEOPLE = {
   elena: { hair: 'long', H: '#c4543f', S: '#ffd9bd', B: 'var(--px-leaf)' },
   lucas: { hair: 'short', H: '#5a3a2e', S: '#f0b98d', B: 'var(--px-yellow)' },

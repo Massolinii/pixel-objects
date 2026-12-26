@@ -125,7 +125,7 @@ ctx.imageSmoothingEnabled = false
 ctx.drawImage(frames[1], 0, 0)
 ```
 
-Frame 0 is the standing pose. Frames 1 and 2 are the walking cycle. [TripSafety](https://massolinii.it/projects/tripsafety/) reuses these drawings across animation frames. Rebuild the cached images when the palette changes.
+Frame 0 is the standing pose. Frames 1 and 2 are the walking cycle. [Panic Passport](https://massolinii.it/projects/tripsafety/) reuses these drawings across animation frames. Rebuild the cached images when the palette changes.
 
 `stamp` accepts a component instance or a trusted HTML string. With the standalone script, use `PixelObjects.stamp`. Windows, books, frames, disks, sliders, counters, radios and skylines cannot be stamped.
 

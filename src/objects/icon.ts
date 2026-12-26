@@ -10,7 +10,7 @@ const mirror = (art: string) => art.split('/').map(row => [...row].reverse().joi
 /** Rows become columns: what goes right goes down. */
 const turn = (art: string) => { const rows = art.split('/'); return [...rows[0]!].map((_, column) => rows.map(row => row[column]).join('')).join('/') }
 
-/** One letter for each pixel, a dot is empty, / starts a new row. First drawn for the game TripSafety Simulation. */
+/** One letter for each pixel, a dot is empty, / starts a new row. First drawn for the game Panic Passport. */
 export const ICONS = {
   heart: '..CC...CC../.CWCC.CCCC./CWCCCCCCCCC/CCCCCCCCCCC/CCCCCCCCCCR/.CCCCCCCCR./..CCCCCCR../...CCCCR.../....CCR..../.....R.....',
   coin: '...YYYY.../..YYYYYY../.YYWWYYYO./.YWYYYYYO./.YWYYYYYO./.YYYYYYYO./.YYYYYYYO./..YYYYOO../...OOOO...',
