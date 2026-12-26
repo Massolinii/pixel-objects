@@ -20,3 +20,10 @@ find('.kits').addEventListener('change', event => {
   const { value } = event.target as HTMLInputElement
   document.querySelectorAll<HTMLElement>('.steps').forEach(steps => { steps.hidden = steps.dataset.kit !== value })
 })
+
+// Count only visits to the standalone portfolio page.
+if (location.origin === 'https://massolinii.it' && window.self === window.top) {
+  const analytics = document.createElement('script')
+  analytics.src = '/_vercel/insights/script.js'
+  document.head.appendChild(analytics)
+}

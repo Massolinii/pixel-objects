@@ -201,7 +201,7 @@
       <px-window heading="Erase everything?" closable>
         <p>Your list, your week and your plants will be gone. There is no way back.</p>
         <button type="button" class="px-button" data-tone="accent" id="gone">Erase</button>
-        <button type="button" class="px-button" data-tone="paper" onclick="sure.close()">Keep it</button>
+        <button type="button" class="px-button" data-tone="paper" id="keep">Keep it</button>
       </px-window>
     </dialog>
     <footer>Nothing leaves this browser. Made with <a href="https://massolinii.it/projects/pixel-objects/">Pixel Objects by massolinii</a>.</footer>
@@ -475,6 +475,7 @@
         link.click()
         URL.revokeObjectURL(link.href)
       })
+      find('#keep').addEventListener('click', () => find('#sure').close())
       find('#erase').addEventListener('click', () => find('#sure').showModal())
       find('#gone').addEventListener('click', () => {
         desk = { ...start(), tasks: [], now: 0 }
