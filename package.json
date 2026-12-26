@@ -1,0 +1,64 @@
+{
+  "name": "pixel-objects",
+  "version": "0.1.0",
+  "description": "Pixel Objects by massolinii: pixel art objects for the web that do a real job, from windows and switches to people, places and a cat.",
+  "license": "MIT",
+  "author": "Massimiliano Esposito (https://massolinii.it)",
+  "homepage": "https://massolinii.it/projects/pixel-objects/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Massolinii/pixel-objects.git"
+  },
+  "bugs": "https://github.com/Massolinii/pixel-objects/issues",
+  "keywords": [
+    "pixel-art",
+    "web-components",
+    "custom-elements",
+    "ui",
+    "retro"
+  ],
+  "type": "module",
+  "module": "./lib/index.js",
+  "types": "./lib/types/lib.d.ts",
+  "unpkg": "./lib/pixel-objects.js",
+  "jsdelivr": "./lib/pixel-objects.js",
+  "exports": {
+    ".": {
+      "types": "./lib/types/lib.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./react": {
+      "types": "./types/react.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./vue": {
+      "types": "./types/vue.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./pixel-objects.js": "./lib/pixel-objects.js"
+  },
+  "files": [
+    "lib",
+    "types",
+    "public/font-licences.txt"
+  ],
+  "scripts": {
+    "dev": "npm run build:lib && vite --port 5176 --strictPort",
+    "build": "tsc --noEmit && npm run build:lib && vite build",
+    "build:lib": "vite build -c vite.lib.config.ts",
+    "prepack": "npm run build:lib && tsc -p tsconfig.lib.json",
+    "type-check": "tsc --noEmit",
+    "preview": "vite preview",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@fontsource/pixelify-sans": "^5.3.1",
+    "@playwright/test": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.5",
+    "vue": "^3.5.48"
+  }
+}

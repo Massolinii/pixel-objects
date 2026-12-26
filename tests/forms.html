@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<title>Switch integration</title>
+<form>
+  <fieldset>
+    <px-switch name="sound" required>Sound</px-switch>
+  </fieldset>
+  <button type="reset">Reset</button>
+</form>
+<div id="react"></div>
+<div id="vue"></div>
+<script type="module">
+  import '../src/lib.ts'
+  import { createElement } from 'react'
+  import { createRoot } from 'react-dom/client'
+  import { createApp, h } from 'vue/dist/vue.runtime.esm-browser.js'
+
+  function render(tag, label) {
+    return tag('px-switch', {
+      onChange: event => { event.target.dataset.state = String(event.target.checked) }
+    }, label)
+  }
+
+  createRoot(document.querySelector('#react')).render(render(createElement, 'React'))
+  createApp({ render: () => render(h, 'Vue') }).mount('#vue')
+</script>
+</html>

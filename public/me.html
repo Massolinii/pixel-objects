@@ -1,0 +1,472 @@
+<!doctype html>
+<!-- An example made with Pixel Objects by massolinii. Keep it next to pixel-objects.js and make it yours:
+     1. Your time zone is data-zone, here below: when it is night where you are, it is night on the page.
+     2. Your jobs are the list with class="jobs": each one becomes a place on the street, from its data-place. Print the page, and they are a CV.
+     3. Your prices are written on the disks of the form with id="price".
+     4. The letters go to the address in action, at <form id="letter">: a mail, or a service that receives forms. -->
+<html lang="en" data-palette="desert" data-zone="Europe/Lisbon">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nora Vale, illustrator</title>
+    <meta name="description" content="Pictures, icons and characters in pixels, drawn in a lighthouse. An example page made with Pixel Objects by massolinii.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <script src="pixel-objects.js" defer blocking="render"></script>
+    <script>
+      const root = document.documentElement, zone = root.dataset.zone, clock = (options, date) => new Intl.DateTimeFormat('en-GB', { timeZone: zone, hourCycle: 'h23', ...options }).format(date)
+      const oclock = () => Number(clock({ hour: '2-digit' }))
+      if (oclock() < 7 || oclock() > 19) root.dataset.light = 'off'
+    </script>
+    <style>
+      :root { --far: color-mix(in oklab, var(--px-wall) 72%, var(--px-wood)); --near: color-mix(in oklab, var(--px-wall) 40%, var(--px-wood)); --pavement: var(--px-wood-light, #e8a583); --road: var(--px-wood, #d07a59); }
+      *, *::before, *::after { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; overflow-x: clip; background: var(--px-wall, #f6dcae); color: var(--px-text, #3d1f2b); font: 18px/1.55 'Segoe UI', system-ui, sans-serif; }
+      h1, h2, h3 { margin: 0; font: 500 clamp(72px, 12vw, 176px)/.86 'Pixelify Sans', monospace; font-variant-ligatures: none; }
+      h2 { font-size: clamp(38px, 5vw, 60px); line-height: 1; text-wrap: balance; }
+      h3 { font-size: 30px; line-height: 1.1; }
+      p { margin: 0; }
+      a { color: inherit; text-underline-offset: 3px; }
+      section { padding: 88px max(20px, 50% - 580px); }
+
+      /* Who, and the sky over the street */
+      .hello { position: relative; isolation: isolate; overflow: hidden; display: grid; align-content: space-between; min-height: max(100svh - 168px, 660px); padding-block: 48px 0; }
+      .top { display: grid; gap: 32px; align-items: start; }
+      .line { max-width: 24ch; margin: 24px 0; font-size: clamp(22px, 2.4vw, 32px); line-height: 1.3; }
+      .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: calc(-1*var(--px)); }
+      .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px 20px; width: min(100%, 400px); margin: var(--px); padding: 16px; background: var(--px-paper); color: var(--px-ink);
+        box-shadow: 0 calc(-1*var(--px)) var(--px-line), 0 var(--px) var(--px-line), calc(-1*var(--px)) 0 var(--px-line), var(--px) 0 var(--px-line), calc(2*var(--px)) calc(2*var(--px)) var(--px-shadow); }
+      .facts > px-person { --px: 6px; }
+      dl { display: grid; gap: 8px; margin: 0; font-size: 16px; line-height: 1.35; }
+      dt { font-size: 14px; }
+      dd { margin: 0; font-weight: 700; }
+      .facts .px-tag { margin: 4px 2px 2px; }
+      .land { position: absolute; left: 50%; bottom: calc(10*var(--px)); z-index: -1; width: calc(500*var(--px)); margin-left: calc(-250*var(--px)); overflow: visible; }
+
+      .stars { display: none; }
+      [data-light='off'] .stars { display: inline; }
+      /* Press the sun, and it is night. */
+      #sun { position: absolute; z-index: 1; left: min(50% + 98*var(--px), 100% - 40*var(--px)); bottom: calc(62*var(--px)); padding: 0; border: 0; background: none; cursor: pointer; }
+      #sun svg { display: block; width: calc(34*var(--px)); height: calc(34*var(--px)); }
+      #sun:hover { translate: 0 calc(-1*var(--px)); }
+      #sun:focus-visible { outline: 4px solid var(--px-focus); outline-offset: 4px; }
+      :root:not([data-light='off']) .moon, [data-light='off'] .day { display: none; }
+
+      /* The street: a stop for each job, and someone who walks from one to the next */
+      .street { position: relative; display: flex; margin: 0 calc(50% - 50vw); padding: 0 max(12px, 50% - 680px); overflow: auto hidden; scrollbar-width: none;
+        background: linear-gradient(var(--pavement) 0 0) 0 100% / 100% calc(16*var(--px)) no-repeat, linear-gradient(var(--px-line) 0 0) 0 calc(100% - 16*var(--px)) / 100% var(--px) no-repeat; background-attachment: local; }
+      .stop { flex: 1 0 calc(52*var(--px)); display: grid; justify-items: center; align-content: end; gap: calc(3*var(--px)); height: calc(76*var(--px)); padding: 0 0 calc(3*var(--px)); border: 0; background: none; color: var(--px-ink); font: inherit; cursor: pointer; position: relative; }
+      .stop > :first-child { transition: translate .1s steps(1); }
+      .stop:hover > :first-child { translate: 0 calc(-1*var(--px)); }
+      .stop:focus-visible { outline: 0; }
+      .stop:focus-visible .px-tag { outline: 4px solid var(--px-focus); outline-offset: 2px; }
+      .stop .px-tag, .facts .px-tag { margin: 0; font: 700 16px/1.4 'Segoe UI', system-ui, sans-serif; }
+      .near { position: absolute; right: 0; bottom: calc(14*var(--px)); translate: 50% 0; }
+      .plot { width: calc(30*var(--px)); height: calc(20*var(--px)); border: var(--px) dashed var(--px-line); opacity: .6; }
+      #walker { position: absolute; left: calc(var(--at, 0)*var(--px)); bottom: calc(9*var(--px)); translate: -50% 0; pointer-events: none; }
+
+      .past { padding-block: 40px 88px; background: var(--road); color: var(--px-on-wood); box-shadow: inset 0 var(--px) var(--px-line); }
+      .past h2 { position: absolute; clip-path: inset(50%); }
+      .jobs { display: grid; gap: 40px; margin: 0; padding: 0; list-style: none; }
+      .jobs li { display: grid; gap: 8px 48px; align-items: start; }
+      .where { font-weight: 700; }
+      .jobs .text { max-width: 62ch; font-size: 20px; }
+      .skills .px-tag { margin-left: 2px; }
+      .skills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+
+      /* The works, on the wall */
+      .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 40px 32px; align-items: start; margin: 40px 0 0; padding: 0; list-style: none; }
+      .work { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: zoom-in; }
+      .work px-frame { width: 100%; }
+      .work:hover px-frame { translate: 0 calc(-1*var(--px)); }
+      .work:focus-visible { outline: 4px solid var(--px-focus); outline-offset: 8px; }
+      .wall p { margin-top: 16px; }
+      .wall img, #closer img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+      #closer { width: min(880px, 100vw - 32px); }
+      .closer { display: grid; gap: 20px; }
+      .closer px-frame { width: 100%; max-width: calc((100svh - 430px)*1.33); justify-self: center; }
+      .closer px-slider { width: 100%; }
+      .turn { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+      /* The price, that writes its own receipt */
+      .price { background: var(--px-accent); color: var(--px-on-accent); }
+      .both { display: grid; gap: 40px; align-items: start; margin-top: 40px; }
+      form { display: grid; gap: 24px; color: var(--px-ink); }
+      form px-disks { justify-self: start; }
+      form > .px-button { justify-self: start; font-size: 24px; }
+      .pair { display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: end; }
+      .bill { position: relative; max-width: 420px; padding: 24px; background: var(--px-paper); color: var(--px-ink); filter: drop-shadow(8px 8px var(--px-shadow)); }
+      .bill::after { content: ''; position: absolute; inset: 100% 0 auto; height: 8px; background: linear-gradient(90deg, var(--px-paper) 8px, #0000 0) 0 0 / 16px 8px; }
+      .bill dl { gap: 10px; font-size: 18px; font-variant-numeric: tabular-nums; }
+      .bill dl div { display: flex; justify-content: space-between; gap: 16px; }
+      .bill dt { font-size: inherit; }
+      .bill .total { align-items: baseline; margin-top: 6px; padding-top: 14px; border-top: var(--px) dashed var(--px-paper-shade); }
+      .bill .total dd { font-size: 48px; line-height: 1; }
+      .bill p { margin: 16px 0; }
+
+      .letter .both { align-items: start; }
+      .aside { display: grid; justify-items: start; gap: 24px; }
+      .now { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; }
+      footer { padding: 28px 20px; background: var(--px-wood-shade); color: #fff; text-align: center; font-size: 16px; }
+
+      @media (min-width: 900px) {
+        .top { grid-template-columns: minmax(0, 1fr) auto; }
+        .jobs li { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); min-height: 210px; }
+        .wall { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .wall li:first-child { grid-area: 1 / 1 / 3 / 3; }
+        .wall li:first-child img { aspect-ratio: 11 / 10; }
+        .both { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 64px; }
+      }
+      @media (max-width: 599px) { :root { --px: 3px !important; } section { padding-block: 64px; } .hello { padding-block: 32px 0; } .past { padding-top: 32px; } .facts > px-person { --px: 5px; } #sun { --px: 2px; left: auto; right: 20px; top: 124px; bottom: auto; } }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+      /* On paper it is a CV: one column, black on white, every job, and nothing to press. */
+      @media print {
+        @page { margin: 16mm; }
+        :root { background: #fff !important; }
+        body, section, .facts, .past, .px-tag { background: none !important; color: #000 !important; box-shadow: none !important; }
+        body { font-size: 11pt; line-height: 1.4; }
+        section { padding: 0 0 8mm; }
+        .hello { display: block; min-height: 0; padding: 0 0 6mm; overflow: visible; }
+        .top { grid-template-columns: 1fr 74mm; gap: 8mm; }
+        h1 { font-size: 44pt; }
+        h2, .past h2 { position: static; clip-path: none; margin-bottom: 4mm; font-size: 20pt; }
+        h3 { font-size: 14pt; }
+        .line { margin: 4mm 0 0; font-size: 14pt; }
+        .facts { width: auto; margin: 0; padding: 0; grid-template-columns: 1fr; }
+        .facts .px-tag { padding: 0; margin: 0; background: none; box-shadow: none; clip-path: none; font: inherit; font-weight: 700; }
+        .street, .land, #sun, .actions, .price, .wall button, .letter, .facts > px-person, .no-print, footer, .px-birds { display: none !important; }
+        .jobs { gap: 5mm; }
+        .jobs li, .jobs li[hidden] { display: grid !important; grid-template-columns: 52mm 1fr; gap: 1mm 6mm; min-height: 0; break-inside: avoid; }
+        .jobs li[data-place=''] { display: none !important; }
+        .jobs .text { font-size: 11pt; }
+        .skills { gap: 0; margin-top: 1mm; }
+        .skills .px-tag { margin: 0; padding: 0; background: none; box-shadow: none; clip-path: none; color: #000; font: inherit; font-size: 10pt; }
+        .skills .px-tag + .px-tag::before { content: '·'; margin: 0 6px; }
+        .works { break-inside: avoid; }
+        .wall { display: block; margin: 0; }
+        .wall p { margin: 0 0 1mm; }
+        .print { display: block !important; }
+        .wall b { display: inline !important; margin-right: 1.5mm; }
+      }
+      .print { display: none; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="hello">
+        <div class="top">
+          <div>
+            <h1 id="name">Nora Vale</h1>
+            <p class="line">I draw small worlds, one pixel at a time.</p>
+            <div class="actions">
+              <a class="px-button" data-tone="accent" href="#letter">Write to me</a>
+              <button type="button" class="px-button" data-tone="paper" id="save"><px-icon name="person"></px-icon> Save my contact</button>
+              <button type="button" class="px-button" data-tone="paper" id="print"><px-icon name="file"></px-icon> Print my CV</button>
+            </div>
+          </div>
+          <div class="facts">
+            <px-person look="mira" hair="long" hair-color="#c4543f" portrait color="var(--px-accent-light)" id="face"></px-person>
+            <dl>
+              <div><dt>What I do</dt><dd id="role">Illustrator and pixel artist</dd></div>
+              <div><dt>Where I am</dt><dd id="city">Cabo Vale, Portugal</dd></div>
+              <div><dt>I speak</dt><dd>English, Portuguese, Italian</dd></div>
+              <div><dt>For new work</dt><dd><span class="px-tag" data-tone="leaf"><time id="free" datetime="2027-02-01">Free from February</time></span></dd></div>
+              <div class="print"><dt>Write to</dt><dd>nora@example.com</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <button type="button" id="sun" aria-label="Night">
+          <svg viewBox="0 0 34 34" shape-rendering="crispEdges" aria-hidden="true">
+            <path class="day" fill="var(--px-yellow)" d="M13 0h8v1h-8zM10 1h14v1h-14zM8 2h18v1h-18zM7 3h20v1h-20zM5 4h24v1h-24zM4 5h26v1h-26zM4 6h26v1h-26zM3 7h28v1h-28zM2 8h30v1h-30zM2 9h30v1h-30zM1 10h32v1h-32zM1 11h32v1h-32zM1 12h32v1h-32zM0 13h34v1h-34zM0 14h34v1h-34zM0 15h34v1h-34zM0 16h34v1h-34zM0 17h34v1h-34zM0 18h34v1h-34zM0 19h34v1h-34zM0 20h34v1h-34zM1 21h32v1h-32zM1 22h32v1h-32zM1 23h32v1h-32zM2 24h30v1h-30zM2 25h30v1h-30zM3 26h28v1h-28zM4 27h26v1h-26zM4 28h26v1h-26zM5 29h24v1h-24zM7 30h20v1h-20zM8 31h18v1h-18zM10 32h14v1h-14zM13 33h8v1h-8z"/>
+            <g class="moon"><path fill="#f7ecd2" d="M13 0h8v1h-8zM10 1h14v1h-14zM8 2h18v1h-18zM7 3h20v1h-20zM5 4h24v1h-24zM4 5h26v1h-26zM4 6h26v1h-26zM3 7h28v1h-28zM2 8h30v1h-30zM2 9h30v1h-30zM1 10h32v1h-32zM1 11h32v1h-32zM1 12h32v1h-32zM0 13h34v1h-34zM0 14h34v1h-34zM0 15h34v1h-34zM0 16h34v1h-34zM0 17h34v1h-34zM0 18h34v1h-34zM0 19h34v1h-34zM0 20h34v1h-34zM1 21h32v1h-32zM1 22h32v1h-32zM1 23h32v1h-32zM2 24h30v1h-30zM2 25h30v1h-30zM3 26h28v1h-28zM4 27h26v1h-26zM4 28h26v1h-26zM5 29h24v1h-24zM7 30h20v1h-20zM8 31h18v1h-18zM10 32h14v1h-14zM13 33h8v1h-8z"/><path fill="#d9c7ae" d="M10 7h4v1h-4zM9 8h6v1h-6zM8 9h8v1h-8zM8 10h8v1h-8zM8 11h8v1h-8zM8 12h8v1h-8zM9 13h6v1h-6zM10 14h4v1h-4zM21 15h4v1h-4zM20 16h6v1h-6zM20 17h6v1h-6zM20 18h6v1h-6zM20 19h6v1h-6zM21 20h4v1h-4zM12 21h2v1h-2zM11 22h4v1h-4zM11 23h4v1h-4zM12 24h2v1h-2zM21 6h2v1h-2zM20 7h4v1h-4zM20 8h4v1h-4zM21 9h2v1h-2zM20 25h2v1h-2zM19 26h4v1h-4zM19 27h4v1h-4zM20 28h2v1h-2z"/></g>
+          </svg>
+        </button>
+        <svg class="land" viewBox="0 0 500 60" shape-rendering="crispEdges" aria-hidden="true">
+          <path class="stars" fill="#fff6d8" transform="translate(0 -92)" d="M20 30h1v1h-1zM44 12h1v1h-1zM71 38h1v1h-1zM96 20h1v1h-1zM118 6h1v1h-1zM139 44h1v1h-1zM163 27h1v1h-1zM187 10h1v1h-1zM205 52h1v1h-1zM228 4h1v1h-1zM262 6h1v1h-1zM289 50h1v1h-1zM306 14h1v1h-1zM331 33h1v1h-1zM352 8h1v1h-1zM377 41h1v1h-1zM401 22h1v1h-1zM424 9h1v1h-1zM446 35h1v1h-1zM471 17h1v1h-1z"/><path fill="var(--far)" d="M0 60V52H10V53H12V52H14V48H16V43H18V39H20V34H22V30H60V34H62V39H64V43H66V48H68V52H78V53H90V51H92V47H94V42H96V38H130V42H132V47H134V51H136V53H138V52H148V53H162V52H170V53H184V52H194V53H208V52H216V53H224V52H226V47H228V43H230V38H232V34H302V38H304V43H306V47H308V44H310V40H312V35H314V31H316V26H318V22H354V26H356V30H382V34H384V39H386V43H388V48H390V52H400V53H414V52H424V53H434V49H436V45H438V40H440V36H482V40H484V45H486V49H488V52H492V53H500V60z"/><path fill="var(--near)" d="M0 60V44H14V48H16V53H18V57H24V56H32V57H46V56H56V57H70V56H78V57H92V56H102V57H116V56H124V57H138V56H146V52H148V47H150V43H198V47H200V52H202V56H204V53H206V49H218V53H220V57H230V56H240V57H254V56H262V57H276V56H286V57H300V56H308V57H322V56H332V57H346V56H354V57H368V56H378V57H386V55H388V51H390V46H392V42H430V46H432V51H434V55H436V57H438V56H446V57H460V56H470V57H484V56H492V57H500V60z"/>
+        </svg>
+        <div class="street" id="street" role="group" aria-label="My jobs, one after the other. Use the arrows to walk."></div>
+      </section>
+
+      <section class="past">
+        <h2>Where I have been</h2>
+        <!-- data-place: house, office, clock, market, hotel, lighthouse or volcano. data-near: what stands after it. data-sign: what is written in front. -->
+        <ol class="jobs" id="jobs" aria-live="polite">
+          <li data-place="market" data-near="palm" data-sign="2012">
+            <div><h3>School of Arts</h3><p class="where">Student, 2012 to 2015</p></div>
+            <div><p class="text">Three years of plaster heads and life drawing. In the evening I coloured squares in a spreadsheet, and that is where all this started.</p>
+              <div class="skills"><span class="px-tag" data-tone="paper">Drawing</span><span class="px-tag" data-tone="paper">Colour</span><span class="px-tag" data-tone="paper">Printing</span></div></div>
+          </li>
+          <li data-place="clock" data-near="streetlamp" data-sign="2015">
+            <div><h3>The town hall</h3><p class="where">Sign painter, 2015 to 2017</p></div>
+            <div><p class="text">Signs, maps and two hundred little icons for the town. People stopped asking me the way to the post office, so it worked.</p>
+              <div class="skills"><span class="px-tag" data-tone="paper">Icons</span><span class="px-tag" data-tone="paper">Maps</span><span class="px-tag" data-tone="paper">Signs</span></div></div>
+          </li>
+          <li data-place="office" data-near="tree" data-sign="2017" data-color="var(--px-blue)">
+            <div><h3>Tall Order Games</h3><p class="where">Pixel artist, 2017 to 2020</p></div>
+            <div><p class="text">Characters and places for two games about cooking. I drew 412 dishes, and I made them move. It took three years.</p>
+              <div class="skills"><span class="px-tag" data-tone="paper">Characters</span><span class="px-tag" data-tone="paper">Animation</span><span class="px-tag" data-tone="paper">Working in a team</span></div></div>
+          </li>
+          <li data-place="hotel" data-near="cactus" data-sign="2020">
+            <div><h3>Hotel Meridiana</h3><p class="where">Artist in the house, 2020 to 2022</p></div>
+            <div><p class="text">A room for a mural: nine thousand tiles in the lobby, one colour each. From the stairs you can see a whale.</p>
+              <div class="skills"><span class="px-tag" data-tone="paper">Murals</span><span class="px-tag" data-tone="paper">Tiles</span><span class="px-tag" data-tone="paper">Patience</span></div></div>
+          </li>
+          <li data-place="lighthouse" data-near="bush" data-sign="Now">
+            <div><h3>On my own, in a lighthouse</h3><p class="where">Illustrator, since 2022</p></div>
+            <div><p class="text">Posters, icons and moving pictures for buses, books and small games. The light is good, the internet is slow, and nobody comes to the door.</p>
+              <div class="skills"><span class="px-tag" data-tone="paper">Illustration</span><span class="px-tag" data-tone="paper">Animation</span><span class="px-tag" data-tone="paper">Art direction</span></div></div>
+          </li>
+          <li data-place="" data-sign="Next">
+            <div><h3>This place is free</h3><p class="where">Your project, from when you like</p></div>
+            <div><p class="text">Tell me what you have in mind. I answer every letter, even only to say who would be better than me.</p>
+              <p class="skills"><a class="px-button" href="#letter">Write to me</a></p></div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="works">
+        <h2>On the wall</h2>
+        <!-- Any picture works here: pixels turns it into pixel art, colors says how many it keeps. -->
+        <ul class="wall" role="list">
+          <li><button type="button" class="work"><px-frame pixels="96" colors="16" caption="Night bus"><img width="400" height="300" alt="A yellow bus with its lights on, in a city at night" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2317133f'/%3E%3Cstop offset='0.55' stop-color='%235b3a86'/%3E%3Cstop offset='1' stop-color='%23e8788a'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23a)' d='M0 0h400v300H0z'/%3E%3Ccircle cx='322' cy='44' r='26' fill='%23ffeab5'/%3E%3Ccircle cx='334' cy='36' r='22' fill='%232a2058'/%3E%3Cpath fill='%232a2058' d='M0 118h40V80h50v60h30V62h46v68h34V98h50v48h30V72h56v54h26V96h38v154H0z'/%3E%3Cpath fill='%23ffcf5c' d='M46 126h7v9h-7zM60 126h7v9h-7zM74 90h7v9h-7zM74 108h7v9h-7zM74 126h7v9h-7zM126 90h7v9h-7zM140 108h7v9h-7zM140 126h7v9h-7zM154 72h7v9h-7zM154 90h7v9h-7zM206 108h7v9h-7zM206 126h7v9h-7zM220 108h7v9h-7zM220 126h7v9h-7zM234 126h7v9h-7zM286 82h7v9h-7zM286 100h7v9h-7zM300 82h7v9h-7zM300 118h7v9h-7zM314 82h7v9h-7zM314 100h7v9h-7zM328 82h7v9h-7zM328 100h7v9h-7zM328 118h7v9h-7zM368 106h7v9h-7zM368 124h7v9h-7zM382 106h7v9h-7zM382 124h7v9h-7z'/%3E%3Cpath fill='%23141033' d='M0 226h400v74H0z'/%3E%3Cpath fill='%234b3f86' d='M0 226h400v5H0zM20 270h50v6H20zM120 270h50v6h-50zM220 270h50v6h-50zM320 270h50v6h-50z'/%3E%3Cpath fill='%23ffe9a8' opacity='.4' d='M322 202l78-14v62z'/%3E%3Cpath fill='%237d4a16' d='M46 132h262q18 0 20 18l6 46v48H46z'/%3E%3Cpath fill='%23f6b52e' d='M52 138h254q14 0 16 14l6 44v42H52z'/%3E%3Cpath fill='%23fff5cf' d='M64 154h40v38H64zM112 154h40v38h-40zM160 154h40v38h-40z'/%3E%3Cpath fill='%235a2a4a' d='M76 172a8 8 0 1 1 16 0v20H76zM172 170a8 8 0 1 1 16 0v22h-16z'/%3E%3Cpath fill='%239adbe6' d='M212 154h34v74h-34zM258 154h44l8 38h-52z'/%3E%3Cpath fill='%23d1493f' d='M52 204h154v9H52zM252 204h76v9h-76z'/%3E%3Cpath fill='%230d0a24' d='M82 238a24 24 0 0 1 48 0zM250 238a24 24 0 0 1 48 0z'/%3E%3Ccircle cx='106' cy='240' r='18' fill='%230d0a24'/%3E%3Ccircle cx='274' cy='240' r='18' fill='%230d0a24'/%3E%3Ccircle cx='106' cy='240' r='8' fill='%23b8b2d8'/%3E%3Ccircle cx='274' cy='240' r='8' fill='%23b8b2d8'/%3E%3C/svg%3E"></px-frame></button><p><b class="print">Night bus</b> Poster for Port Vale Buses, 2026</p></li>
+          <li><button type="button" class="work"><px-frame pixels="72" colors="14" caption="Nine thousand tiles"><img width="400" height="300" alt="A whale under a small boat" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23bff0e2'/%3E%3Cstop offset='0.25' stop-color='%233fa7b5'/%3E%3Cstop offset='1' stop-color='%230c2f5c'/%3E%3C/linearGradient%3E%3Cpath fill='%23fbe3bd' d='M0 0h400v52H0z'/%3E%3Ccircle cx='70' cy='52' r='28' fill='%23f58f5a'/%3E%3Cpath fill='url(%23a)' d='M0 52h400v248H0z'/%3E%3Cpath fill='%23fff6df' d='M250 14l34 24h-34z'/%3E%3Cpath fill='%238a3b34' d='M246 10h4v32h-4zM222 40h66l-12 18h-42z'/%3E%3Cpath fill='%231b2f63' d='M30 186c12-74 160-100 246-46 32 20 56 12 70-32 6 22 24 24 46 14-6 38-32 60-66 68-34 48-160 66-228 48-42-10-70-26-68-52z'/%3E%3Cpath fill='%233a62a8' d='M44 176c24-54 150-76 226-34 30 18 54 18 74-8-14 40-54 44-88 32-60-20-140-22-212 10z'/%3E%3Cpath fill='%23eef4ee' d='M36 206c52 24 150 28 222 4-46 38-116 44-160 32-34-8-56-20-62-36z'/%3E%3Cpath fill='%238fb3cf' d='M60 220l130 8-4 4-118-6zM80 230l90 7-6 4-70-6z'/%3E%3Cpath fill='%2316264f' d='M166 206c4 34 30 56 58 58-6-22-2-42 8-58z'/%3E%3Ccircle cx='84' cy='190' r='8' fill='%23fff'/%3E%3Ccircle cx='82' cy='191' r='4.500' fill='%230a1430'/%3E%3Cpath fill='%23ffb347' d='M300 236q14-12 28 0l12-8v18l-12-8q-14 10-28-2zM330 268q12-10 24 0l10-6v14l-10-6q-12 8-24-2zM280 272q12-10 24 0l10-6v14l-10-6q-12 8-24-2z'/%3E%3Cg fill='%23d5fbf2'%3E%3Ccircle cx='150' cy='84' r='5'/%3E%3Ccircle cx='164' cy='72' r='3.500'/%3E%3Ccircle cx='142' cy='66' r='3'/%3E%3C/g%3E%3C/svg%3E"></px-frame></button><p><b class="print">Nine thousand tiles</b> Mural for Hotel Meridiana, 2022</p></li>
+          <li><button type="button" class="work"><px-frame pixels="72" colors="14" caption="First snow"><img width="400" height="300" alt="A fox sitting in the snow, near two pines" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f2a98f'/%3E%3Cstop offset='0.6' stop-color='%23fbdcc0'/%3E%3Cstop offset='1' stop-color='%23fff6e4'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23a)' d='M0 0h400v300H0z'/%3E%3Ccircle cx='88' cy='96' r='34' fill='%23fff3c9'/%3E%3Cpath fill='%238fa6bf' d='M0 190l70-60 60 48 76-78 92 84 48-36 54 40v112H0z'/%3E%3Cpath fill='%23e9f1f6' d='M70 130l24 20-20 8-16-10-14 10zM206 100l32 30-22 8-14-12-20 14-6-14zM346 148l18 14-14 6-16-8z'/%3E%3Cpath fill='%23e6eef6' d='M0 214q120-34 230-8t170-14v108H0z'/%3E%3Cpath fill='%2329505a' d='M320 86l30 50h-14l26 42h-18l26 44h-100l26-44h-18l26-42h-14zM42 128l22 38H54l20 32H60l20 34H4l20-34H10l20-32H20z'/%3E%3Cpath fill='%23fff' d='M320 86l14 24-14 6-12-8zM42 128l10 18-10 5-9-6z'/%3E%3Cpath fill='%23fff' d='M0 246q110-26 220-8t180-6v68H0z'/%3E%3Cpath fill='%23c9d8e8' d='M130 268q60-12 150 0l-20 8H150z'/%3E%3Cpath fill='%238a3518' d='M244 266c70 10 96-52 62-98-6 40-32 48-66 58z'/%3E%3Cpath fill='%23e8752f' d='M244 258c56 8 82-40 60-80-8 34-34 44-62 52z'/%3E%3Cpath fill='%23fff8ec' d='M304 176c14 22 12 42 0 58-10-14-10-36 0-58z'/%3E%3Cpath fill='%23e8752f' d='M166 268c-4-52 12-92 38-114l40 16c24 34 22 76 14 98z'/%3E%3Cpath fill='%23fff8ec' d='M176 268c-4-42 6-72 22-92 14 26 14 62 6 92z'/%3E%3Cpath fill='%235a2415' d='M170 256h24v14h-24zM206 256h24v14h-24z'/%3E%3Cpath fill='%23e8752f' d='M134 126l8-52 30 24h28l30-26 10 52c-2 30-30 44-54 52-26-8-50-22-52-50z'/%3E%3Cpath fill='%235a2415' d='M146 84l18 16-20 12zM226 82l-18 18 22 10z'/%3E%3Cpath fill='%23fff8ec' d='M138 138c18-2 36 8 48 38-24-6-44-16-48-38zM236 138c-20-2-38 8-50 38 26-6 46-16 50-38z'/%3E%3Cpath fill='%232b1420' d='M160 128h11v11h-11zM202 128h11v11h-11zM177 164h18v12h-18z'/%3E%3C/svg%3E"></px-frame></button><p><b class="print">First snow</b> Cover of a book for children, 2025</p></li>
+          <li><button type="button" class="work"><px-frame pixels="72" colors="14" caption="The soup took a week"><img width="400" height="300" alt="A bowl of noodle soup under a lamp" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%233d1a3a'/%3E%3Cstop offset='1' stop-color='%23c2573f'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23a)' d='M0 0h400v300H0z'/%3E%3Cpath fill='%23ffd27a' opacity='.35' d='M200 0l130 190H70z'/%3E%3Cpath fill='%232a1020' d='M196 0h8v26h-8z'/%3E%3Cpath fill='%231f7d78' d='M164 52q4-30 36-30t36 30z'/%3E%3Cpath fill='%23ffe7a1' d='M184 52h32l-6 10h-20z'/%3E%3Cpath fill='%236d3427' d='M0 226h400v74H0z'/%3E%3Cpath fill='%238c4a33' d='M0 226h400v10H0z'/%3E%3Cellipse cx='200' cy='270' rx='112' ry='16' fill='%23451d1c'/%3E%3Cpath fill='%2316455c' d='M84 170c4 66 58 98 116 98s112-32 116-98z'/%3E%3Cpath fill='%232f86a6' d='M92 172c6 58 56 86 108 86 30 0 54-8 72-24-80 10-150-6-168-62z'/%3E%3Cpath fill='%23f4ead2' d='M96 196h208l-4 12H100zM164 262h72v12h-72z'/%3E%3Cellipse cx='200' cy='170' rx='118' ry='32' fill='%23f4ead2'/%3E%3Cellipse cx='200' cy='171' rx='102' ry='24' fill='%237a2f16'/%3E%3Cellipse cx='200' cy='173' rx='100' ry='21' fill='%23e9992e'/%3E%3Cg fill='none' stroke='%23ffe08c' stroke-width='6'%3E%3Cpath d='M124 176q26-20 52 0t50 0M136 186q26-16 50 0t46-2'/%3E%3C/g%3E%3Cellipse cx='246' cy='168' rx='28' ry='13' fill='%23fffaf0'/%3E%3Cellipse cx='248' cy='168' rx='13' ry='7' fill='%23ff9d2e'/%3E%3Cpath fill='%233f8a4a' d='M150 158h16v8h-16zM174 164h12v7h-12zM196 156h14v7h-14zM212 182h14v7h-14z'/%3E%3Cpath stroke='%232a1020' stroke-width='9' d='M286 172l84-104M304 176l84-92'/%3E%3Cpath stroke='%23d1493f' stroke-width='5' d='M286 172l84-104M304 176l84-92'/%3E%3Cg fill='none' stroke='%23fff3df' stroke-width='9' opacity='.75'%3E%3Cpath d='M150 140q-16-16 0-32t0-34M200 134q-16-16 0-32t0-34M250 140q-16-16 0-32t0-34'/%3E%3C/g%3E%3C/svg%3E"></px-frame></button><p><b class="print">The soup took a week</b> For a game by Tall Order, 2019</p></li>
+          <li><button type="button" class="work"><px-frame pixels="72" colors="14" caption="Too hot to walk"><img width="400" height="300" alt="Tents and a cactus in the desert, at sunset" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f25c54'/%3E%3Cstop offset='0.45' stop-color='%23f9a03f'/%3E%3Cstop offset='0.75' stop-color='%23ffe08a'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23a)' d='M0 0h400v300H0z'/%3E%3Ccircle cx='250' cy='104' r='56' fill='%23fff4c4'/%3E%3Cpath fill='%23c8553d' d='M0 176l60-20 44 14 70-40 60 38 50-14 60 26 56-18v138H0z'/%3E%3Cpath fill='%238f2f3c' d='M174 130l60 38 20 40-70-14zM60 156l44 14 10 24-60-10z'/%3E%3Cpath fill='%23e58a45' d='M0 214q90-44 190-8t210-18v112H0z'/%3E%3Cpath fill='%23b1503a' d='M190 206q80 30 210-18v112H240q-20-60-50-94z'/%3E%3Cpath fill='%23f6b45c' d='M0 262q120-44 250-6t150 2v42H0z'/%3E%3Cpath fill='%237a2a38' d='M96 208l28-34 28 34zM142 212l20-24 20 24z'/%3E%3Cpath fill='%23fff4c4' d='M124 174l28 34h-22zM118 208l6-14 6 14z'/%3E%3Cpath fill='%231f5a4e' d='M314 150h22v112h-22zM286 182h14v24h18v14h-32zM350 170h14v40h-32v-14h18z'/%3E%3Cpath fill='%233f8f66' d='M314 150h8v112h-8zM286 182h6v32h-6zM350 170h6v30h-6z'/%3E%3Cpath fill='%23ff7f9c' d='M316 142h18v10h-18z'/%3E%3Cpath fill='%233d1230' d='M206 232h30v10h-30zM210 242h5v16h-5zM228 242h5v16h-5zM216 224h12v10h-12zM234 216h6v20h-6zM234 214h16v8h-16z'/%3E%3C/svg%3E"></px-frame></button><p><b class="print">Too hot to walk</b> For a travel magazine, 2024</p></li>
+          <li><button type="button" class="work"><px-frame pixels="72" colors="14" caption="Tomatoes, far away"><img width="400" height="300" alt="An astronaut waters a greenhouse on the moon" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23070a26'/%3E%3Cstop offset='0.7' stop-color='%232b1c5a'/%3E%3Cstop offset='1' stop-color='%237a3f86'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23a)' d='M0 0h400v300H0z'/%3E%3Cpath fill='%23fff' d='M220 115h4v4h-4zM82 59h4v4h-4zM156 66h4v4h-4zM22 20h4v4h-4zM23 118h4v4h-4zM320 71h4v4h-4zM265 136h4v4h-4zM331 120h4v4h-4zM358 87h4v4h-4zM74 50h4v4h-4zM34 105h4v4h-4zM103 112h4v4h-4zM141 47h4v4h-4zM182 111h4v4h-4zM382 82h4v4h-4zM324 142h4v4h-4zM101 82h4v4h-4zM51 15h4v4h-4zM362 58h4v4h-4zM142 149h4v4h-4zM315 60h4v4h-4zM62 84h4v4h-4zM90 74h4v4h-4zM235 6h4v4h-4zM21 91h4v4h-4zM357 21h4v4h-4zM146 83h4v4h-4zM9 82h4v4h-4zM147 82h4v4h-4zM78 105h4v4h-4zM317 19h4v4h-4zM150 49h4v4h-4zM227 74h4v4h-4zM69 64h4v4h-4z'/%3E%3Ccircle cx='84' cy='76' r='44' fill='%232f7fc4'/%3E%3Cpath fill='%235fb06a' d='M56 50q20-16 36-8t10 22-26 10-20-24zM92 86q18-6 26 4t-10 20-20-6z'/%3E%3Cpath fill='%23fff' opacity='.8' d='M48 78h30v6H48zM86 58h32v6H86z'/%3E%3Cpath fill='%238d86ac' d='M0 214q80-26 190-12t210-10v108H0z'/%3E%3Cpath fill='%23c9c4de' d='M0 214q80-26 190-12t210-10v12q-100 18-210 10T0 226z'/%3E%3Cellipse cx='60' cy='264' rx='34' ry='9' fill='%23625b86'/%3E%3Cellipse cx='344' cy='276' rx='40' ry='9' fill='%23625b86'/%3E%3Cpath fill='%23e9e6f7' d='M186 238a86 86 0 0 1 172 0z'/%3E%3Cpath fill='%2317305c' d='M194 238a78 78 0 0 1 156 0z'/%3E%3Cpath fill='%236fd3c0' opacity='.35' d='M194 238a78 78 0 0 1 156 0z'/%3E%3Cpath fill='%232f8a4f' d='M214 238v-26h8v26zM244 238v-52h8v52zM280 238v-36h8v36zM316 238v-24h8v24z'/%3E%3Cpath fill='%235fc46b' d='M204 206h28v14h-28zM232 172h32v24h-32zM270 194h28v14h-28zM306 206h28v14h-28z'/%3E%3Cpath fill='%23ff6f61' d='M210 202h8v8h-8zM240 168h8v8h-8zM252 182h8v8h-8zM282 190h8v8h-8zM318 202h8v8h-8z'/%3E%3Cpath fill='%23e9e6f7' d='M268 152h8v86h-8zM186 236h172v10H186z'/%3E%3Cpath fill='%233b3560' d='M108 254h20v18h-20zM138 254h20v18h-20z'/%3E%3Cpath fill='%23fff' d='M106 196h54v60h-54z'/%3E%3Cpath fill='%23c9c4de' d='M146 196h14v60h-14z'/%3E%3Cpath fill='%23fff' d='M100 144h64v54h-64z'/%3E%3Cpath fill='%231c1846' d='M112 156h46v30h-46z'/%3E%3Cpath fill='%23f6b03c' d='M116 160h38v22h-38z'/%3E%3Cpath fill='%23fff3c9' d='M120 163h12v6h-12z'/%3E%3Cpath fill='%23d1493f' d='M116 214h12v8h-12z'/%3E%3Cpath fill='%23fff' d='M156 208h22v14h-22z'/%3E%3Cpath fill='%233aa6a0' d='M172 212h22v20h-22zM192 214l14-10 4 5-16 16z'/%3E%3C/svg%3E"></px-frame></button><p><b class="print">Tomatoes, far away</b> Because I wanted to, 2026</p></li>
+        </ul>
+      </section>
+
+      <section class="price">
+        <h2>What does it cost?</h2>
+        <div class="both">
+          <px-window heading="Tell me what you need" fixed>
+            <!-- data-price is for one, data-days the days of work for one, data-count how many people usually ask for. -->
+            <form id="price">
+              <px-disks name="kind" label="What do you need?" value="Picture">
+                <px-disk value="Icon" data-price="60" data-days="0.4" data-count="12" color="var(--px-yellow)" icon=".##..##./########/########/.######./..####../...##.../........">Icons</px-disk>
+                <px-disk value="Picture" data-price="450" data-days="4" data-count="1" color="var(--px-accent-light)" icon="########/#.....##/#..#..##/#.###..#/#######.#/########/........">Pictures</px-disk>
+                <px-disk value="Moving picture" data-price="900" data-days="8" data-count="1" color="var(--px-blue)" icon="##....../####..../######../########/######../####..../##......">Moving pictures</px-disk>
+                <px-disk value="Character" data-price="700" data-days="6" data-count="2" color="var(--px-leaf)" icon="..####../..#..#../..####../.######./#.####.#/..#..#../.##..##.">Characters</px-disk>
+              </px-disks>
+              <div class="pair">
+                <px-counter name="count" min="1" max="60" value="1">How many?</px-counter>
+                <px-switch name="hurry" value="yes">I am in a hurry</px-switch>
+              </div>
+            </form>
+          </px-window>
+          <div class="bill">
+            <dl id="lines" aria-live="polite"></dl>
+            <p id="ready"></p>
+            <button type="button" class="px-button" id="ask">Ask me about this</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="letter">
+        <h2>Write to me</h2>
+        <div class="both">
+          <px-window heading="Dear Nora," fixed>
+            <form id="letter" action="mailto:nora@example.com" method="post">
+              <label class="px-label">What do you have in mind? <textarea class="px-field" name="words" maxlength="2000" required></textarea></label>
+              <label class="px-label">Your name <input class="px-field" name="name" autocomplete="name" maxlength="60" required></label>
+              <label class="px-label">Where can I answer? <input class="px-field" name="email" type="email" autocomplete="email" required></label>
+              <button class="px-button" data-tone="accent">Send the letter</button>
+            </form>
+          </px-window>
+          <div class="aside">
+            <div class="now"><px-clock model="cat" id="clock" label="The time where Nora is"></px-clock><p id="awake"></p></div>
+            <px-postcard heading="From the lighthouse" stamp="boat"><p>nora@example.com<br>The Lighthouse, Cabo Vale, Portugal</p></px-postcard>
+            <button type="button" class="px-button" data-tone="paper" id="copy"><px-icon name="copy"></px-icon> Copy my address</button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>Nora and her lighthouse are only an example. Made with <a href="https://massolinii.it/projects/pixel-objects/">Pixel Objects by massolinii</a>.</footer>
+
+    <dialog class="px-dialog" id="closer">
+      <px-window heading="Night bus" closable fixed>
+        <div class="closer">
+          <px-frame colors="24" model="poster"><img alt="" width="400" height="300"></px-frame>
+          <p id="story"></p>
+          <px-slider min="12" max="200" step="4" value="128" id="dots" show unit=" dots">How close do you look?</px-slider>
+          <div class="turn"><button type="button" class="px-button" data-tone="paper" data-turn="-1">Before</button><button type="button" class="px-button" data-turn="1">Next</button></div>
+        </div>
+      </px-window>
+    </dialog>
+
+    <script type="module">
+      const find = selector => document.querySelector(selector), all = selector => [...document.querySelectorAll(selector)]
+      const { notify } = PixelObjects, still = matchMedia('(prefers-reduced-motion: reduce)')
+      const name = find('#name').textContent, mail = new URL(find('#letter').action).pathname
+      const open = (href, download = '') => Object.assign(document.createElement('a'), { href, ...download && { download } }).click()
+
+      // --- The street: a place for each job of the list ------------------------
+      const street = find('#street'), jobs = all('#jobs > li')
+      const stops = jobs.map((job, at) => {
+        const { place, near, sign, color } = job.dataset, stop = Object.assign(document.createElement('button'), { type: 'button', className: 'stop' })
+        stop.append(Object.assign(document.createElement(place ? 'px-place' : 'span'), { className: place ? '' : 'plot' }), Object.assign(document.createElement('span'), { className: 'px-tag', textContent: sign }))
+        if (place) stop.firstChild.setAttribute('model', place)
+        if (color) stop.firstChild.setAttribute('color', color)
+        if (near) { const thing = document.createElement('px-outdoor'); thing.className = 'near'; thing.setAttribute('model', near); stop.append(thing) }
+        stop.setAttribute('aria-label', `${sign}: ${job.querySelector('h3').textContent}`)
+        stop.addEventListener('click', () => visit(at))
+        return stop
+      })
+      const walker = document.createElement('px-person')
+      walker.id = 'walker'
+      // The same person as in the picture, from head to toe.
+      for (const { name, value } of find('#face').attributes) if (!['id', 'portrait', 'color'].includes(name)) walker.setAttribute(name, value)
+      street.append(...stops, walker)
+
+      let here = 0, at = 0, walk = 0
+      const pixel = () => parseFloat(getComputedStyle(street).getPropertyValue('--px')) || 4
+      // A little to the left of the sign, so you can read it.
+      const spot = stop => Math.round((stops[stop].offsetLeft + stops[stop].offsetWidth / 2) / pixel()) - 15
+      const stand = x => { at = x; walker.style.setProperty('--at', x) }
+      function visit(next) {
+        here = next
+        jobs.forEach((job, index) => { job.hidden = index !== next })
+        stops.forEach((stop, index) => {
+          stop.setAttribute('aria-current', index === next)
+          stop.querySelector('.px-tag').dataset.tone = index === next ? 'accent' : 'paper'
+        })
+        street.scrollTo({ left: stops[next].offsetLeft + stops[next].offsetWidth / 2 - street.clientWidth / 2, behavior: still.matches ? 'auto' : 'smooth' })
+        clearInterval(walk)
+        const there = spot(next)
+        if (still.matches) return stand(there)
+        // However far it is, they are there in less than two seconds.
+        const stride = Math.max(2, Math.ceil(Math.abs(there - at) / 24))
+        walker.toggleAttribute('walking', true)
+        walk = setInterval(() => {
+          stand(at + Math.sign(there - at) * Math.min(stride, Math.abs(there - at)))
+          if (at !== there) return
+          clearInterval(walk)
+          walker.toggleAttribute('walking', false)
+        }, 70)
+      }
+      street.addEventListener('keydown', event => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key]
+        if (!step) return
+        event.preventDefault()
+        const next = Math.min(stops.length - 1, Math.max(0, here + step))
+        stops[next].focus({ preventScroll: true })
+        visit(next)
+      })
+      stand(-10)
+      visit(jobs.findIndex(job => job.dataset.sign === 'Now'))
+      let wide = innerWidth
+      addEventListener('resize', () => { if (wide !== innerWidth) { wide = innerWidth; clearInterval(walk); walker.toggleAttribute('walking', false); stand(spot(here)) } })
+
+      // --- Free from, and what time it is there --------------------------------
+      const free = find('#free'), from = new Date(`${free.dateTime}T09:00`), start = new Date(Math.max(Date.now(), from))
+      free.textContent = Date.now() > from ? 'Free now' : `Free from ${from.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`
+      find('#clock').setAttribute('zone', zone)
+      function hour() {
+        const time = clock({ hour: '2-digit', minute: '2-digit' }), now = oclock()
+        const [mood, words] = now < 7 || now > 22 ? ['asleep', 'I am asleep, I answer in the morning.'] : now < 9 ? ['', 'I am having breakfast.'] : now < 19 ? ['happy', 'I am at my desk.'] : ['', 'I am done for today, I answer tomorrow.']
+        find('#awake').textContent = `It is ${time} where I am. ${words}`
+        find('#face').setAttribute('mood', mood)
+      }
+      hour()
+      setInterval(hour, 20000)
+      const sun = find('#sun'), night = () => root.dataset.light === 'off'
+      sun.ariaPressed = String(night())
+      sun.addEventListener('click', () => {
+        root.dataset.light = night() ? 'on' : 'off'
+        sun.ariaPressed = String(night())
+      })
+
+      // --- The works, closer ---------------------------------------------------
+      const closer = find('#closer'), works = all('.work'), large = closer.querySelector('px-frame')
+      let shown = 0
+      function show(next) {
+        shown = (next + works.length) % works.length
+        const frame = works[shown].firstElementChild, { src, alt } = frame.querySelector('img')
+        Object.assign(large.querySelector('img'), { src, alt })
+        closer.querySelector('px-window').setAttribute('heading', frame.getAttribute('caption'))
+        find('#story').textContent = works[shown].nextElementSibling.lastChild.textContent.trim()
+        large.setAttribute('pixels', find('#dots').value)
+      }
+      works.forEach((work, at) => work.addEventListener('click', () => { closer.showModal(); show(at) }))
+      all('[data-turn]').forEach(button => button.addEventListener('click', () => show(shown + Number(button.dataset.turn))))
+      find('#dots').addEventListener('input', () => large.setAttribute('pixels', find('#dots').value))
+      closer.addEventListener('keydown', event => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key]
+        if (step && !event.composedPath()[0].matches('input')) show(shown + step)
+      })
+      // A click on the net around it closes it.
+      closer.addEventListener('click', event => { if (event.target === closer) closer.close() })
+
+      // --- The price -----------------------------------------------------------
+      const price = find('#price'), money = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
+      let asked = ''
+      function reckon() {
+        const { kind, count, hurry } = Object.fromEntries(new FormData(price)), { price: each, days } = price.querySelector(`px-disk[value="${kind}"]`).dataset
+        const many = Number(count), thing = `${many} ${kind.toLowerCase()}${many > 1 ? 's' : ''}`
+        const lines = [[`${thing}, ${money.format(each)} each`, many * each]]
+        if (many >= 10) lines.push(['Ten or more, 10% less', many * each * -.1])
+        if (hurry) lines.push(['In a hurry, 30% more', lines.reduce((sum, [, cost]) => sum + cost, 0) * .3])
+        const total = lines.reduce((sum, [, cost]) => sum + cost, 0)
+        // Two days to talk about it, then only working days.
+        const ready = new Date(start)
+        for (let left = Math.ceil(many * days * (hurry ? .6 : 1)) + 2; left > 0; ready.getDay() % 6 && left--) ready.setDate(ready.getDate() + 1)
+        find('#lines').replaceChildren(...[...lines, ['About', total]].map(([words, cost], at, all) => {
+          const line = document.createElement('div')
+          line.className = at === all.length - 1 ? 'total' : ''
+          line.append(Object.assign(document.createElement('dt'), { textContent: words }), Object.assign(document.createElement('dd'), { textContent: money.format(cost) }))
+          return line
+        }))
+        const day = ready.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+        find('#ready').textContent = `Ready by ${day}, if you write to me today.`
+        asked = `I would like ${thing}${hurry ? ', in a hurry' : ''}. The page says about ${money.format(total)}, ready by ${day}.\n\nIt is about `
+      }
+      price.addEventListener('change', ({ target }) => {
+        if (target.matches('px-disks')) price.querySelector('px-counter').value = price.querySelector(`px-disk[value="${target.value}"]`).dataset.count
+        reckon()
+      })
+      price.addEventListener('input', reckon)
+      price.addEventListener('submit', event => event.preventDefault())
+      reckon()
+      find('#ask').addEventListener('click', () => {
+        const words = letter.elements.words
+        words.value = asked
+        words.focus({ preventScroll: true })
+        words.setSelectionRange(asked.length, asked.length)
+        find('.letter').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' })
+      })
+
+      // --- The letter ----------------------------------------------------------
+      const letter = find('#letter')
+      letter.addEventListener('submit', async event => {
+        event.preventDefault()
+        const { words, name: who, email } = Object.fromEntries(new FormData(letter)), button = letter.querySelector('.px-button')
+        if (letter.action.startsWith('mailto:')) {
+          // No server needed: it opens a mail with everything written in it.
+          open(`${letter.action}?subject=${encodeURIComponent(`A letter from ${who}`)}&body=${encodeURIComponent(`${words}\n\n${who}\n${email}`)}`)
+          return notify('Your mail is ready: press send there.')
+        }
+        button.ariaBusy = 'true'
+        const { ok } = await fetch(letter.action, { method: 'POST', body: new FormData(letter), headers: { Accept: 'application/json' } }).catch(() => ({}))
+        button.ariaBusy = null
+        if (!ok) return notify('It did not leave. Try again in a moment, your words are still here.', { model: 'owl', urgent: true })
+        letter.reset()
+        notify('It is on its way. Thank you!')
+      })
+      find('#copy').addEventListener('click', async () => {
+        await navigator.clipboard.writeText(mail).then(() => notify('Copied.'), () => notify(mail, { seconds: 12 }))
+      })
+      find('#save').addEventListener('click', () => {
+        const [first, ...last] = name.split(' '), card = ['BEGIN:VCARD', 'VERSION:3.0', `N:${last.join(' ')};${first};;;`, `FN:${name}`, `TITLE:${find('#role').textContent}`, `EMAIL:${mail}`, `ADR:;;;${find('#city').textContent.replace(', ', ';;;')}`, `URL:${location.href.split('#')[0]}`, 'END:VCARD']
+        const file = URL.createObjectURL(new Blob([card.join('\r\n')], { type: 'text/vcard' }))
+        open(file, `${name.toLowerCase().replace(/\W+/g, '-')}.vcf`)
+        setTimeout(() => URL.revokeObjectURL(file), 1000)
+        notify('Open the file, and I am among your contacts.')
+      })
+      find('#print').addEventListener('click', () => print())
+    </script>
+  </body>
+</html>

@@ -1,0 +1,97 @@
+/* Other palettes: put data-palette="orchard" on <html>, or grape, snow, desert, arcade, own. Each one has its own night. */
+[data-palette='orchard'] {
+  --px-ink: #33291f; --px-text: #33291f; --px-on-wood: #241b16; --px-focus: #33291f;
+  --px-paper: #fbf7e4; --px-paper-shade: #dcd5b4;
+  --px-wall: #d5e2ac; --px-wall-shade: #c8d79a;
+  --px-wood-light: #d3aacb; --px-wood: #b488b3; --px-wood-shade: #7a5586;
+  --px-accent: #b8452a; --px-accent-light: #e8835f; --px-yellow: #ffd45e; --px-blue: #4c9a7a;
+  --px-coat: #a79db0; --px-coat-shade: #776d84; --px-leaf: #7fa54d; --px-leaf-shade: #567a3a; --px-shadow: #33291f40;
+}
+[data-palette='orchard'][data-light='off'] {
+  --px-ink: #16121f; --px-text: #eceadb; --px-on-wood: #eceadb; --px-focus: #eebd50;
+  --px-paper: #d6d6c4; --px-paper-shade: #a6a893;
+  --px-wall: #2f4a43; --px-wall-shade: #385750;
+  --px-wood-light: #7d5d88; --px-wood: #5f4569; --px-wood-shade: #402e4c;
+  --px-accent: #96412f; --px-accent-light: #bb6a50; --px-yellow: #eebd50; --px-blue: #3f7a68;
+  --px-coat: #857c92; --px-coat-shade: #5f576e; --px-leaf: #56804a; --px-leaf-shade: #3a5b3a; --px-shadow: #0d0a1480;
+}
+[data-palette='grape'] {
+  --px-ink: #2a1b3b; --px-text: #2a1b3b; --px-on-wood: #fff; --px-focus: #2a1b3b;
+  --px-paper: #f6f1ff; --px-paper-shade: #d5c9ea;
+  --px-wall: #beaedb; --px-wall-shade: #b09ed1;
+  --px-wood-light: #8e79b8; --px-wood: #75619d; --px-wood-shade: #4f3e72;
+  --px-accent: #bb3b38; --px-accent-light: #ee8479; --px-yellow: #ffbd2e; --px-blue: #4bb3c4;
+  --px-coat: #f3dcc4; --px-coat-shade: #cfae98; --px-leaf: #62a56c; --px-leaf-shade: #417857; --px-shadow: #2a1b3b40;
+}
+[data-palette='grape'][data-light='off'] {
+  --px-ink: #120b1e; --px-text: #ede6fa; --px-on-wood: #ede6fa; --px-focus: #f0b13a;
+  --px-paper: #d7cee8; --px-paper-shade: #a799c2;
+  --px-wall: #3f2a52; --px-wall-shade: #4a3360;
+  --px-wood-light: #5f4c86; --px-wood: #473769; --px-wood-shade: #2e2147;
+  --px-accent: #93343f; --px-accent-light: #b95f62; --px-yellow: #f0b13a; --px-blue: #3a8794;
+  --px-coat: #c2a99b; --px-coat-shade: #917a76; --px-leaf: #47805e; --px-leaf-shade: #305a46; --px-shadow: #0b061480;
+}
+[data-palette='snow'] {
+  --px-ink: #1f2d4d; --px-text: #1f2d4d; --px-on-wood: #17233f; --px-focus: #1f2d4d; --px-paper: #ffffff;
+  --px-paper-shade: #d3deea; --px-wall: #dfe9f3; --px-wall-shade: #d2dfec; --px-wood-light: #b4cde2;
+  --px-wood: #8fb0cf; --px-wood-shade: #5d7fa3; --px-accent: #c2364a; --px-accent-light: #ea7f8a;
+  --px-on-accent: #ffffff; --px-yellow: #ffd166; --px-blue: #3f7fbf; --px-coat: #eef2f7; --px-coat-shade: #b5c2d3;
+  --px-leaf: #4f8f7d; --px-leaf-shade: #35695d; --px-shadow: #1f2d4d38;
+}
+[data-palette='snow'][data-light='off'] {
+  --px-ink: #0f1730; --px-text: #e6eefb; --px-on-wood: #f2f6ff; --px-focus: #f3c04f; --px-paper: #d3deee;
+  --px-paper-shade: #a2b3cc; --px-wall: #2c4066; --px-wall-shade: #34496f; --px-wood-light: #5f7fa8;
+  --px-wood: #456489; --px-wood-shade: #2e4767; --px-accent: #99334f; --px-accent-light: #bd6078;
+  --px-on-accent: #ffffff; --px-yellow: #f3c04f; --px-blue: #3a6aa6; --px-coat: #b4c2d8; --px-coat-shade: #8394b0;
+  --px-leaf: #3e7668; --px-leaf-shade: #2a5550; --px-shadow: #0a102480;
+}
+[data-palette='desert'] {
+  --px-ink: #3d1f2b; --px-text: #3d1f2b; --px-on-wood: #250c14; --px-focus: #3d1f2b; --px-paper: #fff8e8;
+  --px-paper-shade: #ecd7b0; --px-wall: #f6dcae; --px-wall-shade: #efd09a; --px-wood-light: #e8a583;
+  --px-wood: #d07a59; --px-wood-shade: #8a4236; --px-accent: #1c7570; --px-accent-light: #5fb5aa;
+  --px-on-accent: #fff8e8; --px-yellow: #f7b538; --px-blue: #c9507f; --px-coat: #e0a458; --px-coat-shade: #b57a3a;
+  --px-leaf: #6f9a4a; --px-leaf-shade: #4c7035; --px-shadow: #3d1f2b38;
+}
+[data-palette='desert'][data-light='off'] {
+  --px-ink: #1b0f22; --px-text: #f5e6d3; --px-on-wood: #f5e6d3; --px-focus: #f0ae3e; --px-paper: #e0d0bd;
+  --px-paper-shade: #b39c8c; --px-wall: #4a2f4d; --px-wall-shade: #553757; --px-wood-light: #95536a;
+  --px-wood: #74405a; --px-wood-shade: #4c2a42; --px-accent: #1d6066; --px-accent-light: #3f8a8a;
+  --px-on-accent: #fff8e8; --px-yellow: #f0ae3e; --px-blue: #a5467a; --px-coat: #b07c52; --px-coat-shade: #82563e;
+  --px-leaf: #557a48; --px-leaf-shade: #3a5839; --px-shadow: #0d061280;
+}
+[data-palette='arcade'] {
+  --px-ink: #150c33; --px-text: #f4eeff; --px-on-wood: #ffffff; --px-focus: #ffe14d; --px-paper: #f4eeff;
+  --px-paper-shade: #cfc2f0; --px-wall: #2b1f5c; --px-wall-shade: #33266b; --px-wood-light: #8a6bff;
+  --px-wood: #5b3fd0; --px-wood-shade: #3a2594; --px-accent: #d11b7e; --px-accent-light: #ff79c0;
+  --px-on-accent: #ffffff; --px-yellow: #ffe14d; --px-blue: #17c3d6; --px-coat: #3ddc97; --px-coat-shade: #1f9e74;
+  --px-leaf: #3ddc97; --px-leaf-shade: #1f9e74; --px-shadow: #0d072480;
+}
+[data-palette='arcade'][data-light='off'] {
+  --px-ink: #08041a; --px-text: #e9dfff; --px-on-wood: #f4eeff; --px-focus: #f5cd3a; --px-paper: #d6caf2;
+  --px-paper-shade: #a899d4; --px-wall: #160f36; --px-wall-shade: #1d1543; --px-wood-light: #5d43c4;
+  --px-wood: #3b2791; --px-wood-shade: #261866; --px-accent: #a81a6c; --px-accent-light: #d4569c;
+  --px-on-accent: #ffffff; --px-yellow: #f5cd3a; --px-blue: #1397a8; --px-coat: #2ba877; --px-coat-shade: #1a7a5b;
+  --px-leaf: #2ba877; --px-leaf-shade: #1a7a5b; --px-shadow: #05021080;
+}
+
+/* Your own: six colours, set with style="--own-wall: #cfe3d4; …" on <html>. Shades, text and the night are worked out from them. */
+[data-palette='own'] {
+  --own-wall: #cfdcf2; --own-wood: #c98f6b; --own-accent: #7a4fb5; --own-button: #ffd166; --own-second: #3f9c8f; --own-cat: #e8a05c;
+  --px-ink: oklch(from var(--own-accent) .28 .06 h); --px-text: oklch(from var(--px-wall) clamp(.27, (.62 - l) * 1000, .96) .03 h);
+  --px-paper: oklch(from var(--own-wall) .98 .015 h); --px-paper-shade: oklch(from var(--own-wall) .88 .035 h);
+  --px-wall: var(--own-wall); --px-wall-shade: color-mix(in oklab, var(--px-wall), var(--px-ink) 8%);
+  --px-wood: var(--own-wood); --px-wood-light: color-mix(in oklab, var(--px-wood) 72%, white); --px-wood-shade: color-mix(in oklab, var(--px-wood) 60%, var(--px-ink));
+  --px-on-wood: oklch(from var(--px-wood) clamp(.2, (.62 - l) * 1000, .98) .03 h);
+  --px-accent: var(--own-accent); --px-accent-light: color-mix(in oklab, var(--px-accent) 65%, white); --px-on-accent: oklch(from var(--px-accent) clamp(.2, (.62 - l) * 1000, .99) .02 h);
+  --px-yellow: oklch(from var(--own-button) max(l, .74) c h); --px-blue: var(--own-second);
+  --px-coat: var(--own-cat); --px-coat-shade: color-mix(in oklab, var(--px-coat) 72%, var(--px-ink));
+  --px-leaf: color-mix(in oklab, #62a56c 80%, var(--own-second)); --px-leaf-shade: color-mix(in oklab, var(--px-leaf) 65%, var(--px-ink));
+  --px-shadow: oklch(from var(--px-ink) l c h / .25); --px-focus: var(--px-text);
+}
+[data-palette='own'][data-light='off'] {
+  --px-ink: oklch(from var(--own-accent) .18 .045 h); --px-paper: oklch(from var(--own-wall) .87 .025 h); --px-paper-shade: oklch(from var(--own-wall) .74 .04 h);
+  --px-wall: oklch(from var(--own-wall) .33 min(c + .02, .09) h); --px-wood: oklch(from var(--own-wood) calc(l * .62) calc(c * .75) h);
+  --px-accent: oklch(from var(--own-accent) calc(l * .84) calc(c * .85) h); --px-yellow: oklch(from var(--own-button) max(l * .95, .74) c h);
+  --px-blue: oklch(from var(--own-second) calc(l * .82) c h); --px-coat: oklch(from var(--own-cat) calc(l * .76) calc(c * .8) h);
+  --px-leaf: #47805e; --px-shadow: oklch(from var(--px-ink) .1 .03 h / .5); --px-focus: var(--px-yellow);
+}

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#bfe0e2">
+    <meta name="description" content="Pixel Objects by massolinii: a free set of pixel art objects that do a real job on your website: windows, buttons, tabs, switches, dark mode, cards, audio, clocks, progress, people, places, weather and icons.">
+    <meta name="author" content="Massimiliano Esposito">
+    <link rel="canonical" href="https://massolinii.it/projects/pixel-objects/">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://massolinii.it/projects/pixel-objects/">
+    <meta property="og:title" content="Pixel Objects by massolinii">
+    <meta property="og:description" content="A free set of pixel art objects for your website, from windows and switches to people, places and a cat. Each one does a real job.">
+    <meta property="og:image" content="https://massolinii.it/projects/pixel-objects/preview.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="A pixel art room with a desk, a lamp, a radio, a plant, a clock and a cat.">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>Pixel Objects by massolinii</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <script type="module" src="/src/page/main.ts"></script>
+    <!-- Only the portfolio host collects page views. Keep previews and embeds independent. -->
+    <script>
+      if (location.origin === 'https://massolinii.it' && window.self === window.top) {
+        const analytics = document.createElement('script')
+        analytics.src = '/_vercel/insights/script.js'
+        document.head.appendChild(analytics)
+      }
+    </script>
+  </head>
+  <body>
+    <button type="button" class="dock" popovertarget="look"><px-icon name="brush"></px-icon><span class="paints" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="tip"></span></button>
+    <main>
+      <div class="room">
+        <header class="intro">
+          <h1>Pixel Objects <small>by massolinii</small></h1>
+          <p>A free set of pixel art objects for your website. Each one does a real job.</p>
+          <p>This room is made with them: the lamp is the dark mode, the disks change the colours, the radio plays music, the plant shows progress.</p>
+          <p class="how">Use the small menus to change an object, then take its code.</p>
+          <a class="px-button" href="#set">See the set</a>
+        </header>
+        <a class="down" href="#set">Scroll down</a>
+      </div>
+
+      <section class="drawer" id="set" aria-labelledby="set-title">
+        <header>
+          <h2 id="set-title">The set</h2>
+          <p>Pick one, make it yours, take the code.</p>
+        </header>
+        <form class="bench" autocomplete="off">
+          <div class="tiles" role="radiogroup" aria-label="Object"></div>
+          <div class="tools">
+            <label class="chip"><input type="checkbox" id="night"><span><px-icon name="moon"></px-icon>Night</span></label>
+            <label class="chip near" title="Seen from closer. The code does not change." hidden><input type="checkbox" aria-label="Twice as big" checked><span>2x</span></label>
+            <fieldset class="size">
+              <legend>Pixel</legend>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="size" value="3"><span>3</span></label>
+                <label class="chip"><input type="radio" name="size" value="4" checked><span>4</span></label>
+                <label class="chip"><input type="radio" name="size" value="5"><span>5</span></label>
+                <label class="chip"><input type="radio" name="size" value="6"><span>6</span></label>
+              </div>
+            </fieldset>
+          </div>
+          <div class="stage" role="group" aria-label="The object you picked">
+            <div class="scene"><div class="around" aria-hidden="true"></div><div class="spot"></div></div>
+          </div>
+          <div class="result">
+            <pre tabindex="0" aria-label="Code"><code id="made"></code></pre>
+            <div class="take">
+              <button type="button" class="px-button" id="take">Copy code</button>
+              <button type="button" class="px-button" data-tone="paper" id="save">Save picture</button>
+            </div>
+          </div>
+          <div class="details">
+            <header>
+              <h3 id="name"></h3>
+              <p id="about"></p>
+              <button type="button" class="px-button" data-tone="paper" id="surprise">Surprise me</button>
+              <button type="button" class="px-button" data-tone="paper" id="again">Start again</button>
+            </header>
+            <div class="options"></div>
+          </div>
+          <div class="look" id="look" popover role="dialog" aria-label="Palette">
+            <fieldset>
+              <legend>Palette</legend>
+              <div class="chips" id="palettes"></div>
+            </fieldset>
+            <fieldset class="own" hidden>
+              <legend>Your colours</legend>
+              <div class="seeds"></div>
+            </fieldset>
+            <button type="button" class="px-button" data-tone="paper" id="mix">Mix one for me</button>
+            <fieldset>
+              <legend>Light</legend>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="light" value="on" checked><span>Day</span></label>
+                <label class="chip"><input type="radio" name="light" value="off"><span>Night</span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Outline</legend>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="line" value="" checked><span>Dark</span></label>
+                <label class="chip"><input type="radio" name="line" value="soft"><span>Soft</span></label>
+              </div>
+            </fieldset>
+          </div>
+        </form>
+        <fieldset class="kits">
+          <legend>Put it on your page</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="kit" value="html" checked><span>HTML</span></label>
+            <label class="chip"><input type="radio" name="kit" value="react"><span>React</span></label>
+            <label class="chip"><input type="radio" name="kit" value="vue"><span>Vue</span></label>
+            <label class="chip"><input type="radio" name="kit" value="game"><span>Canvas games</span></label>
+          </div>
+        </fieldset>
+        <div>
+          <ol class="steps" data-kit="html">
+            <li>
+              <p>Download the file and keep it next to your page.</p>
+              <a class="px-button" href="pixel-objects.js" download>pixel-objects.js</a>
+            </li>
+            <li>
+              <p>Add this line inside <code>&lt;head&gt;</code>.</p>
+              <pre tabindex="0" aria-label="Line to add"><code>&lt;script src="pixel-objects.js" defer&gt;&lt;/script&gt;</code></pre>
+              <button type="button" class="px-button">Copy code</button>
+            </li>
+            <li>
+              <p>Paste the code of your object where you want it. If it starts with <code>&lt;html&gt;</code>, use that line in place of yours.</p>
+            </li>
+          </ol>
+          <ol class="steps" data-kit="react" hidden>
+            <li>
+              <p>Install the package.</p>
+              <pre tabindex="0" aria-label="Command to run"><code>npm install pixel-objects</code></pre>
+              <button type="button" class="px-button">Copy code</button>
+            </li>
+            <li>
+              <p>Import it once, where your app starts. In Next, do it in a client component.</p>
+              <pre tabindex="0" aria-label="Line to add"><code>import 'pixel-objects/react'</code></pre>
+              <button type="button" class="px-button">Copy code</button>
+            </li>
+            <li>
+              <p>Paste the code of your object where you want it. If it starts with <code>&lt;html&gt;</code>, that line goes in <code>index.html</code>. It needs React 19 or later.</p>
+            </li>
+          </ol>
+          <ol class="steps" data-kit="vue" hidden>
+            <li>
+              <p>Install the package.</p>
+              <pre tabindex="0" aria-label="Command to run"><code>npm install pixel-objects</code></pre>
+              <button type="button" class="px-button">Copy code</button>
+            </li>
+            <li>
+              <p>Import it once, where your app starts, and tell Vue about the new tags.</p>
+              <pre tabindex="0" aria-label="Lines to add"><code>// main
+import 'pixel-objects/vue'
+
+// vite.config
+vue({ template: { compilerOptions: {
+  isCustomElement: tag =&gt; tag.startsWith('px-')
+} } })</code></pre>
+              <button type="button" class="px-button">Copy code</button>
+            </li>
+            <li>
+              <p>Paste the code of your object where you want it. If it starts with <code>&lt;html&gt;</code>, that line goes in <code>index.html</code>.</p>
+            </li>
+          </ol>
+          <ol class="steps" data-kit="game" hidden>
+            <li>
+              <p>Install the package.</p>
+              <pre tabindex="0" aria-label="Command to run"><code>npm install pixel-objects</code></pre>
+              <button type="button" class="px-button">Copy code</button>
+            </li>
+            <li>
+              <p>Turn the code of an object into a picture for your canvas, one dot for each pixel.</p>
+              <pre tabindex="0" aria-label="Lines to add"><code>import { stamp } from 'pixel-objects'
+
+const hana = stamp(
+  '&lt;px-person look="hana"&gt;&lt;/px-person&gt;'
+)</code></pre>
+              <button type="button" class="px-button">Copy code</button>
+            </li>
+            <li>
+              <p>Draw it where you want, as often as you want. The second number of <code>stamp</code> is the step of whoever walks.</p>
+              <pre tabindex="0" aria-label="Lines to add"><code>ctx.imageSmoothingEnabled = false
+ctx.drawImage(hana, x, y)</code></pre>
+              <button type="button" class="px-button">Copy code</button>
+            </li>
+          </ol>
+        </div>
+        <p class="licence">Free to use and change, also in paid work, under the <a href="https://opensource.org/license/mit">MIT licence</a>. The fonts have <a href="font-licences.txt">their own</a>.</p>
+      </section>
+
+      <section class="gallery" aria-labelledby="gallery-title">
+        <h2 id="gallery-title">Three pages to start from</h2>
+        <p>Each one is a single file that already does its job. Keep it next to pixel-objects.js and change the words.</p>
+        <div class="pictures">
+          <article>
+            <div class="picture" inert><iframe src="focus.html" title="A quiet desk" loading="lazy" scrolling="no"></iframe></div>
+            <h3>A quiet desk</h3>
+            <p>Rounds of work and breaks, a list of what to do, and a plant for each round you finish. It remembers everything, and works in any tab you leave open.</p>
+            <a class="px-button" href="focus.html">Open</a>
+            <a class="px-button" href="focus.html" download="focus.html" aria-label="Download A quiet desk">Download</a>
+          </article>
+          <article>
+            <div class="picture" inert><iframe src="party.html" title="An invitation" loading="lazy" scrolling="no"></iframe></div>
+            <h3>An invitation</h3>
+            <p>A countdown, the way there, and an answer that becomes a ticket. Whoever says yes stands in the garden with the others.</p>
+            <a class="px-button" href="party.html">Open</a>
+            <a class="px-button" href="party.html" download="party.html" aria-label="Download An invitation">Download</a>
+          </article>
+          <article>
+            <div class="picture" inert><iframe src="me.html" title="A page about you" loading="lazy" scrolling="no"></iframe></div>
+            <h3>A page about you</h3>
+            <p>Your jobs are a street to walk along, your prices write their own receipt. Print it, and it is a CV on one sheet.</p>
+            <a class="px-button" href="me.html">Open</a>
+            <a class="px-button" href="me.html" download="me.html" aria-label="Download A page about you">Download</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="outside" aria-labelledby="outside-title">
+        <div class="sea" aria-hidden="true"></div>
+        <h2 id="outside-title">Want one made for you?</h2>
+        <p>I draw and build pixel objects, and whole pages to put them in. Tell me what you have in mind.</p>
+        <a class="px-button" href="https://massolinii.it/#message">Write to me</a>
+      </section>
+    </main>
+  </body>
+</html>

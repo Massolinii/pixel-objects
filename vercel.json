@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "pixel-objects.vercel.app" }],
+      "missing": [{ "type": "query", "key": "embed" }],
+      "destination": "https://massolinii.it/projects/pixel-objects/",
+      "permanent": false
+    },
+    {
+      "source": "/:page(links|links.html)",
+      "destination": "https://massolinii.it/projects/pixel-objects/me",
+      "permanent": false
+    },
+    {
+      "source": "/:page(game|game.html)",
+      "destination": "https://massolinii.it/projects/pixel-objects/focus",
+      "permanent": false
+    }
+  ]
+}

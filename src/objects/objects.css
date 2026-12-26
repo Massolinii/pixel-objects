@@ -1,0 +1,182 @@
+/* Harbour, by day. Every object takes its colours, fonts and pixel size from here. */
+:root, [data-palette='harbour'] {
+  --px: 4px;
+  --px-ink: #2d2347;
+  --px-line: var(--px-ink);
+  --px-text: #2d2347;
+  --px-paper: #fff6e6;
+  --px-paper-shade: #e6d3bd;
+  --px-wall: #bfe0e2;
+  --px-wall-shade: #aed4d8;
+  --px-wood-light: #f0ab7c;
+  --px-wood: #d98a5f;
+  --px-wood-shade: #a85d48;
+  --px-on-wood: #2d2347;
+  --px-accent: #c73a5e;
+  --px-accent-light: #e8788b;
+  --px-on-accent: #fff6e6;
+  --px-yellow: #ffc94d;
+  --px-blue: #4f8fc9;
+  --px-coat: #f08a4b;
+  --px-coat-shade: #c9603a;
+  --px-leaf: #5f9e6e;
+  --px-leaf-shade: #3f7659;
+  --px-shine: #ffffff80;
+  --px-shadow: #2d234740;
+  --px-focus: #2d2347;
+  /* Windows by day, and lights that only show at night. */
+  --px-fire: color-mix(in oklab, #d23c2e 48%, var(--px-yellow));
+  --px-glass: color-mix(in oklab, var(--px-blue) 45%, var(--px-paper));
+  --px-night: 0;
+  /* Wherever it is used, font-variant-ligatures: none goes after it: its "fi" looks like an A. */
+  --px-title-font: 'Pixelify Sans', ui-monospace, monospace;
+}
+
+/* The same harbour with the lamp off. */
+[data-light='off'] {
+  --px-ink: #140f2b;
+  --px-text: #e9e2f2;
+  --px-paper: #d9d0dc;
+  --px-paper-shade: #a99db5;
+  --px-wall: #343b6b;
+  --px-wall-shade: #3e467a;
+  --px-wood-light: #86597a;
+  --px-wood: #6a4568;
+  --px-wood-shade: #472e52;
+  --px-on-wood: #e9e2f2;
+  --px-accent: #96345f;
+  --px-accent-light: #b85c80;
+  --px-on-accent: #fff6e6;
+  --px-yellow: #f2b84b;
+  --px-blue: #4a6cae;
+  --px-coat: #b56558;
+  --px-coat-shade: #8a4653;
+  --px-leaf: #4a8270;
+  --px-leaf-shade: #305a54;
+  --px-shine: #ffffff40;
+  --px-shadow: #0d092080;
+  --px-focus: #ffc94d;
+  --px-glass: var(--px-yellow);
+  --px-night: 1;
+}
+
+/* Outlines in the colour of the wood, for a gentler look. */
+[data-line='soft'] { --px-line: color-mix(in oklab, var(--px-ink) 40%, var(--px-wood-shade)); }
+
+/* --- Classes for what the browser already has ------------------------------ */
+/* A plain button or link that looks like one of the objects. Its state is the one of the page: disabled, aria-pressed="true", or aria-busy="true" while something is going on. */
+.px-button {
+  display: inline-block;
+  box-sizing: border-box;
+  margin: var(--px);
+  padding: 9px 18px 11px;
+  border: 0;
+  border-radius: 0;
+  background: var(--px-yellow);
+  color: var(--px-ink);
+  font: 500 20px/1.2 var(--px-title-font); font-variant-ligatures: none;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 calc(-1*var(--px)) var(--px-line), 0 calc(2*var(--px)) var(--px-line), calc(-1*var(--px)) 0 var(--px-line), var(--px) 0 var(--px-line),
+    calc(-1*var(--px)) var(--px) var(--px-line), var(--px) var(--px) var(--px-line), inset 0 var(--px) var(--px-shine);
+}
+.px-button[data-tone='accent'] { background: var(--px-accent); color: var(--px-on-accent); }
+.px-button[data-tone='second'] { background: var(--px-blue); color: oklch(from var(--px-blue) clamp(.2, (.62 - l) * 1000, .99) .03 h); }
+.px-button[data-tone='leaf'] { background: var(--px-leaf); color: oklch(from var(--px-leaf) clamp(.2, (.62 - l) * 1000, .99) .03 h); }
+.px-button[data-tone='paper'] { background: var(--px-paper); }
+.px-button[data-size='small'] { --px: 3px; padding: 4px 12px 6px; font-size: 17px; }
+.px-button px-icon { --px: 2px; vertical-align: -6px; margin-right: 6px; pointer-events: none; }
+.px-button px-icon:only-child { margin-right: 0; }
+@media (hover: hover) { .px-button:hover { filter: brightness(1.08); } }
+.px-button:active, .px-button[aria-pressed='true'] {
+  translate: 0 var(--px);
+  box-shadow: 0 calc(-1*var(--px)) var(--px-line), 0 var(--px) var(--px-line), calc(-1*var(--px)) 0 var(--px-line), var(--px) 0 var(--px-line);
+}
+.px-button[aria-pressed='true'] { box-shadow: 0 calc(-1*var(--px)) var(--px-line), 0 var(--px) var(--px-line), calc(-1*var(--px)) 0 var(--px-line), var(--px) 0 var(--px-line), inset 0 var(--px) var(--px-shadow); }
+.px-button:focus-visible { outline: var(--px) solid var(--px-focus); outline-offset: calc(3*var(--px)); }
+.px-button:is(:disabled, [aria-disabled='true']) { background: var(--px-paper-shade); color: color-mix(in oklab, var(--px-ink) 60%, var(--px-paper-shade)); cursor: not-allowed; filter: none; translate: none; }
+/* Three dots that come one at a time. */
+.px-button[aria-busy='true'] { cursor: progress; }
+.px-button[aria-busy='true']::after {
+  content: ''; display: inline-block; width: 20px; height: 4px; margin-left: 8px; animation: px-dots 1.2s steps(1) infinite;
+  background: linear-gradient(90deg, currentColor 4px, #0000 0 8px, currentColor 0 12px, #0000 0 16px, currentColor 0);
+}
+@keyframes px-dots { 0% { clip-path: inset(0 16px 0 0); } 33% { clip-path: inset(0 8px 0 0); } 66% { clip-path: none; } }
+
+/* A field to write in, or a list to choose from: a plain input, textarea or select. */
+.px-label { display: grid; gap: 4px; font-weight: 700; }
+.px-label small { font-weight: 400; }
+.px-field {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% - 2*var(--px));
+  min-height: 44px;
+  margin: var(--px);
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 0;
+  background: var(--px-paper) no-repeat;
+  color: var(--px-ink);
+  accent-color: var(--px-accent);
+  font: inherit;
+  font-size: max(16px, 1em);
+  font-weight: 400;
+  box-shadow: 0 calc(-1*var(--px)) var(--px-line), 0 var(--px) var(--px-line), calc(-1*var(--px)) 0 var(--px-line), var(--px) 0 var(--px-line), inset 0 var(--px) var(--px-paper-shade);
+}
+.px-field::placeholder { color: color-mix(in oklab, var(--px-ink) 62%, var(--px-paper)); opacity: 1; }
+.px-field:focus-visible { outline: var(--px) solid var(--px-focus); outline-offset: calc(2*var(--px)); }
+.px-field:disabled { opacity: .5; cursor: not-allowed; }
+/* What is wrong shows only after someone has been there. */
+.px-field:is(:user-invalid, [aria-invalid='true']) {
+  box-shadow: 0 calc(-1*var(--px)) var(--px-accent), 0 var(--px) var(--px-accent), calc(-1*var(--px)) 0 var(--px-accent), var(--px) 0 var(--px-accent), inset calc(2*var(--px)) 0 var(--px-accent-light);
+  animation: px-shake .3s steps(1);
+}
+@keyframes px-shake { 0%, 50% { translate: calc(-1*var(--px)) 0; } 25%, 75% { translate: var(--px) 0; } }
+/* Lines to write on. */
+textarea.px-field { min-height: calc(4lh + 24px); line-height: 1.75; resize: vertical; background: var(--px-paper) repeating-linear-gradient(#0000 0 calc(1lh - 2px), var(--px-paper-shade) 0 1lh) 0 7px local; }
+select.px-field:not([multiple], [size]) {
+  appearance: none; padding-right: calc(24px + 8*var(--px)); cursor: pointer;
+  background-image: linear-gradient(var(--px-ink) 0 0), linear-gradient(var(--px-ink) 0 0), linear-gradient(var(--px-ink) 0 0);
+  background-position: right 16px top calc(50% - var(--px)), right calc(16px + var(--px)) top 50%, right calc(16px + 2*var(--px)) top calc(50% + var(--px));
+  background-size: calc(5*var(--px)) var(--px), calc(3*var(--px)) var(--px), var(--px) var(--px);
+}
+/* Where the browser allows it, the open list has the same look. */
+@supports (appearance: base-select) {
+  select.px-field:not([multiple], [size]), select.px-field::picker(select) { appearance: base-select; }
+  select.px-field::picker-icon { display: none; }
+  select.px-field::picker(select) { margin-block: calc(2*var(--px)); padding: 0; border: var(--px) solid var(--px-line); border-radius: 0; background: var(--px-paper); color: var(--px-ink); box-shadow: calc(2*var(--px)) calc(2*var(--px)) var(--px-shadow); }
+  select.px-field option { min-height: 40px; padding: 6px 14px; }
+  select.px-field option:is(:hover, :focus-visible) { background: var(--px-yellow); outline: 0; }
+  select.px-field option::checkmark { content: ''; width: 8px; height: 8px; background: var(--px-accent); }
+}
+.px-field::file-selector-button { margin: 0 12px 0 0; padding: 2px 10px 4px; border: 3px solid var(--px-line); border-radius: 0; background: var(--px-yellow); color: var(--px-ink); font: 500 17px/1.2 var(--px-title-font); font-variant-ligatures: none; cursor: pointer; }
+
+/* A few words that stand out: new, sold out, a price. */
+.px-tag {
+  display: inline-block;
+  margin: 2px 2px 2px 8px;
+  padding: 0 8px 2px 14px;
+  background: linear-gradient(var(--px-ink) 0 0) 5px 50% / 4px 4px no-repeat var(--px-yellow);
+  color: var(--px-ink);
+  font: 500 16px/1.35 var(--px-title-font); font-variant-ligatures: none;
+  white-space: nowrap;
+  vertical-align: middle;
+  box-shadow: 0 -2px var(--px-line), 0 2px var(--px-line), 2px 0 var(--px-line), -2px 0 0 -4px var(--px-line);
+  clip-path: polygon(6px -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% + 2px), 6px calc(100% + 2px), 6px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 6px), -2px calc(100% - 6px), -2px 6px, 2px 6px, 2px 2px, 6px 2px);
+}
+.px-tag[data-tone='accent'] { background-color: var(--px-accent); color: var(--px-on-accent); }
+.px-tag[data-tone='second'] { background-color: var(--px-blue); color: oklch(from var(--px-blue) clamp(.2, (.62 - l) * 1000, .99) .03 h); }
+.px-tag[data-tone='leaf'] { background-color: var(--px-leaf); color: oklch(from var(--px-leaf) clamp(.2, (.62 - l) * 1000, .99) .03 h); }
+.px-tag[data-tone='paper'] { background-color: var(--px-paper); }
+.px-tag px-icon { --px: 1px; vertical-align: -1px; margin-right: 3px; }
+
+/* A dialog with a px-window in it: the page behind is seen through a net of pixels. */
+.px-dialog { width: min(480px, calc(100vw - 32px)); max-width: none; max-height: none; padding: 0; border: 0; overflow: visible; background: none; color: inherit; }
+.px-dialog::backdrop { background: conic-gradient(var(--px-ink) 25%, #0000 0 50%, var(--px-ink) 0 75%, #0000 0) 0 0 / calc(2*var(--px)) calc(2*var(--px)); opacity: .6; }
+.px-dialog[open] { animation: px-open .16s steps(4); }
+@keyframes px-open { from { scale: .8; opacity: 0; } }
+/* The corner where notify() sends its birds. */
+.px-birds { position: fixed; inset: auto 16px 16px auto; display: none; gap: 12px; width: min(400px, calc(100vw - 32px)); margin: 0; padding: 0; border: 0; overflow: visible; background: none; color: var(--px-ink); }
+.px-birds:popover-open { display: grid; }
+@media (prefers-reduced-motion: reduce) { .px-dialog[open], .px-field, .px-button[aria-busy='true']::after { animation: none; } }

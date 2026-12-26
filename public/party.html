@@ -1,0 +1,359 @@
+<!doctype html>
+<!-- An example made with Pixel Objects by massolinii. Keep it next to pixel-objects.js and make it yours:
+     1. The colours are the six in style, here below.
+     2. The day is written once, in <time id="when">: the countdown, the calendar and the answers read it from there.
+     3. The answers go to the address in action, at <form id="reply">: a mail, or a service that receives forms. -->
+<html lang="en" data-palette="own" data-light="off" style="--own-wall: #f7cdbb; --own-wood: #b0644c; --own-accent: #c2316b; --own-button: #ffc83d; --own-second: #3a7ca8; --own-cat: #8a68b0">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ada turns thirty</title>
+    <meta name="description" content="Saturday 19 June 2027, at the Old Boathouse. Say if you are coming. An example page made with Pixel Objects by massolinii.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <script src="pixel-objects.js" defer blocking="render"></script>
+    <style>
+      :root { --sky: #f7c3b0; --sky-2: #f9d3b4; --sky-3: #fce4bd; --far: #d69a94; --mid: #a8909a; --lake: #8fb7c4; --shine: #ffffff8c; --grass: #7f9f5c; --grass-2: #94b36c; --grass-3: #6c8a50; }
+      [data-light='off'] { --sky: #231b3f; --sky-2: #35264f; --sky-3: #523458; --far: #33284f; --mid: #2a2446; --lake: #2f3b66; --shine: #ffd98a4d; --grass: #2f4a40; --grass-2: #3b5a49; --grass-3: #263c39; }
+      *, *::before, *::after { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; overflow-x: clip; background: var(--px-wall, #f7cdbb); color: var(--px-text, #33202a); font: 18px/1.55 Georgia, serif; font-variant-numeric: lining-nums; }
+      h1, h2 { margin: 0; font: 500 clamp(60px, 11.5vw, 168px)/.86 'Pixelify Sans', monospace; font-variant-ligatures: none; text-wrap: balance; }
+      h2 { font-size: clamp(38px, 5vw, 60px); line-height: 1; }
+      p { margin: 0; }
+      section { position: relative; padding: 88px max(20px, 50% - 540px); }
+
+      /* The garden. Everything stands at --x pixels from the middle, on its own line of grass */
+      .garden { isolation: isolate; overflow: hidden; display: grid; justify-items: center; align-content: start; gap: 24px; min-height: max(100svh, 780px); padding-top: clamp(84px, 13svh, 128px); text-align: center;
+        background: linear-gradient(var(--sky) 34%, var(--sky-2) 0 50%, var(--sky-3) 0); }
+      .garden px-fence { position: absolute; inset: 0 0 auto; z-index: -1; }
+      .when { max-width: 34ch; font-size: clamp(19px, 2vw, 24px); line-height: 1.4; }
+      .when time { font-weight: 700; }
+      .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+      .garden .px-button { font-size: 24px; }
+      .land { position: absolute; left: 50%; bottom: 0; z-index: -2; width: calc(500*var(--px)); margin-left: calc(-250*var(--px)); }
+      .lawn { position: absolute; left: 50%; bottom: 0; width: 0; height: calc(34*var(--px)); color: var(--px-ink); }
+      .lawn > * { position: absolute; left: calc(var(--x)*var(--px)); bottom: calc(var(--y, 12)*var(--px)); translate: -50% 0; }
+      #countdown { position: absolute; left: calc(50% + 118*var(--px)); bottom: calc(13*var(--px)); translate: -50% 0; }
+      .night { position: absolute; right: 16px; top: 72px; z-index: 1; }
+      .stars { display: none; }
+      [data-light='off'] .stars { display: inline; animation: twinkle 3s steps(1) infinite; }
+      @keyframes twinkle { 50% { opacity: .4; } }
+      .you { display: grid; justify-items: center; gap: 8px; }
+      .place { width: calc(16*var(--px)); height: calc(18*var(--px)); border: var(--px) dashed var(--px-paper); opacity: .8; }
+      .person:hover { animation: hop .4s steps(1); }
+      @keyframes hop { 25% { margin-bottom: 4px; } 50% { margin-bottom: 8px; } 75% { margin-bottom: 4px; } }
+
+      /* The evening: notes on a rope */
+      .evening { padding-inline: 0; background: var(--px-wood); color: var(--px-on-wood); box-shadow: inset 0 var(--px) var(--px-line); }
+      .evening h2 { padding: 0 max(20px, 50% - 540px); }
+      .notes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); gap: 12px; max-width: 1120px; margin: 40px auto 0; padding: 20px 20px 12px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--px-line) #0000; list-style: none; }
+      .notes li { position: relative; scroll-snap-align: center; }
+      .notes li:nth-child(even) { margin-top: 16px; }
+      .notes px-window { height: 100%; }
+      .notes px-icon { display: grid; justify-items: center; align-items: center; height: 40px; margin-bottom: 8px; }
+      .notes b { display: block; font-size: 20px; }
+      .notes .px-tag { position: absolute; right: 8px; bottom: -8px; }
+
+      /* The way there */
+      .map { position: relative; isolation: isolate; overflow: hidden; height: calc(96*var(--px)); margin: 32px 0 24px; background: var(--grass); box-shadow: 0 0 0 var(--px) var(--px-line), calc(2*var(--px)) calc(2*var(--px)) 0 var(--px) var(--px-shadow); color: var(--px-ink); }
+      .map > svg { position: absolute; left: 50%; top: 0; width: calc(270*var(--px)); height: 100%; margin-left: calc(-135*var(--px)); }
+      .map .on { position: absolute; left: calc(50% + var(--x)*var(--px)); top: calc(var(--y)*var(--px)); translate: -50% -100%; }
+      .map .px-tag { white-space: nowrap; }
+      .road { fill: none; stroke: var(--px-paper); stroke-width: 5; stroke-linejoin: miter; }
+      .edge { fill: none; stroke: var(--grass-3); stroke-width: 7; }
+      .route { fill: none; stroke: var(--px-accent); stroke-width: 1; stroke-dasharray: 3 2; animation: walk .8s steps(5) infinite; }
+      @keyframes walk { to { stroke-dashoffset: -5; } }
+      #walker { z-index: 2; }
+      .ways { display: grid; gap: 24px; align-items: end; justify-items: center; }
+      .ways px-window { width: 100%; color: var(--px-ink); }
+
+      /* The answer, and the ticket that fills in while you write */
+      .answer { background: var(--px-blue); color: oklch(from var(--px-blue) clamp(.2, (.62 - l) * 1000, .99) .03 h); }
+      .both { display: grid; gap: 40px; align-items: start; margin-top: 32px; }
+      form { display: grid; gap: 22px; color: var(--px-ink); }
+      .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; align-items: end; }
+      form > .px-button { justify-self: start; font-size: 24px; }
+      .ticket { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; margin: var(--px); padding: 20px; background: var(--px-paper); color: var(--px-ink);
+        box-shadow: 0 calc(-1*var(--px)) var(--px-line), 0 var(--px) var(--px-line), calc(-1*var(--px)) 0 var(--px-line), var(--px) 0 var(--px-line), calc(2*var(--px)) calc(2*var(--px)) var(--px-shadow); }
+      .ticket h3 { margin: 0; font: 500 30px/1.05 'Pixelify Sans', monospace; font-variant-ligatures: none; overflow-wrap: anywhere; }
+      .ticket hr { grid-column: 1 / -1; width: 100%; height: 0; margin: 12px 0; border: 0; border-top: var(--px) dashed var(--px-paper-shade); }
+      .ticket .fine { grid-column: 1 / -1; padding-right: 116px; font-size: 16px; }
+      .ticket px-seal { --px: 3px; position: absolute; right: 12px; bottom: 12px; }
+      .after { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+      form px-disks { justify-self: start; }
+      form px-counter { font-weight: 700; }
+      .link { padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; font-size: 16px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+      .questions > div { margin-top: 32px; }
+      footer { padding: 28px 20px; background: var(--px-wood-shade); color: #fff; text-align: center; font-size: 16px; }
+      footer a { color: inherit; }
+
+      @media (min-width: 900px) {
+        .ways { grid-template-columns: auto minmax(0, 1fr); gap: 48px; }
+        .both { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 56px; }
+        .both > div { position: sticky; top: 32px; }
+      }
+      @media (max-width: 1119px) { .garden { min-height: max(100svh, 860px); } #countdown { position: static; translate: none; } }
+      @media (max-width: 599px) { :root { --px: 3px !important; } section { padding-block: 64px; } .garden { padding-top: 132px; min-height: max(100svh, 780px); } .night { top: 48px; } .map { --px: 2px; } }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .stars, .route, .person:hover { animation: none !important; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="garden">
+        <px-fence model="lights"></px-fence>
+        <px-switch class="night" model="lever" checked id="lights" label="Evening"></px-switch>
+        <h1>Ada turns thirty</h1>
+        <p class="when">
+          <time id="when" datetime="2027-06-19T18:00+02:00" data-until="2027-06-20T01:00+02:00" data-zone="Europe/Rome">Saturday 19 June 2027, from 18:00</time><br>
+          <span id="where">The Old Boathouse, 12 Mill Lane, Port Vale</span>
+        </p>
+        <div class="actions" id="actions">
+          <a class="px-button" data-tone="accent" href="#answer">Say if you are coming</a>
+          <button type="button" class="px-button" data-tone="paper" data-do="calendar"><px-icon name="calendar"></px-icon> Add to calendar</button>
+        </div>
+
+        <px-clock id="countdown" label="Until the party"></px-clock>
+
+        <svg class="land" viewBox="0 0 500 90" shape-rendering="crispEdges" aria-hidden="true">
+          <path class="stars" fill="#fff6d8" transform="translate(0 -78)" d="M20 30h1v1h-1zM44 12h1v1h-1zM71 38h1v1h-1zM96 20h1v1h-1zM118 6h1v1h-1zM139 44h1v1h-1zM163 27h1v1h-1zM187 10h1v1h-1zM205 52h1v1h-1zM228 4h1v1h-1zM262 6h1v1h-1zM289 50h1v1h-1zM306 14h1v1h-1zM331 33h1v1h-1zM352 8h1v1h-1zM377 41h1v1h-1zM401 22h1v1h-1zM424 9h1v1h-1zM446 35h1v1h-1zM471 17h1v1h-1z"/>
+          <path fill="var(--far)" d="M0 50V21H4V18H8V14H12V12H16V10H20V9H24V8H28V9H32V10H36V11H40V14H44V16H48V18H52V21H56V22H60V24H64V25H80V24H88V23H96V24H100V25H104V26H108V28H112V31H116V34H120V38H124V41H128V45H132V48H136V49H160V48H164V45H168V43H172V40H176V38H180V36H184V35H188V34H204V35H212V36H216V35H224V34H228V32H232V29H236V26H240V23H244V20H248V16H252V13H256V11H260V9H264V8H268V7H272V8H276V9H280V11H284V13H288V16H292V19H296V21H300V23H304V25H308V26H312V27H328V26H344V27H348V28H352V30H356V33H360V36H364V39H368V42H372V45H376V48H380V49H404V48H408V45H412V43H416V40H420V37H424V35H428V33H432V32H440V31H444V32H452V33H464V32H468V31H472V30H476V28H480V25H484V22H488V19H492V16H496V13H500V50z"/><path fill="var(--mid)" d="M0 50V38H4V37H14V38H18V39H20V40H22V41H24V42H26V43H28V45H30V46H32V47H34V48H38V49H48V48H52V47H56V46H68V47H72V48H76V49H96V48H98V47H100V45H102V44H104V43H106V42H108V41H110V40H114V39H126V40H130V41H142V40H146V39H148V38H150V37H154V36H156V35H160V34H164V35H170V36H172V37H174V38H176V39H178V40H180V41H182V42H184V43H186V44H190V45H200V44H208V43H212V44H218V45H220V46H222V47H226V48H228V49H252V48H254V47H256V46H258V45H260V44H264V43H276V44H284V45H286V44H292V43H294V42H298V41H300V40H302V38H304V37H306V36H310V35H314V34H320V35H324V36H326V37H328V38H332V39H334V40H336V41H352V40H358V39H362V40H368V41H370V42H372V43H374V44H376V45H378V46H380V47H382V48H384V49H404V48H408V47H410V46H424V47H428V48H434V49H438V48H444V47H446V46H448V45H450V44H452V43H454V41H456V40H458V39H460V38H464V37H468V36H472V37H478V38H482V39H486V40H496V39H500V50z"/>
+          <path fill="var(--lake)" d="M0 49h500v14H0z"/><path fill="var(--shine)" d="M0 51h7v1h-7zM37 58h7v1h-7zM74 55h7v1h-7zM111 52h7v1h-7zM148 59h7v1h-7zM185 56h7v1h-7zM222 53h7v1h-7zM259 60h7v1h-7zM296 57h7v1h-7zM333 54h7v1h-7zM370 51h7v1h-7zM407 58h7v1h-7zM444 55h7v1h-7zM481 52h7v1h-7zM28 59h7v1h-7zM65 56h7v1h-7zM102 53h7v1h-7zM139 60h7v1h-7zM176 57h7v1h-7zM213 54h7v1h-7zM250 51h7v1h-7zM287 58h7v1h-7zM324 55h7v1h-7zM361 52h7v1h-7zM398 59h7v1h-7zM435 56h7v1h-7z"/>
+          <path fill="var(--grass-2)" d="M0 69V59H3V60H5V61H7V60H10V61H14V60H17V61H19V60H21V59H24V61H28V60H31V61H35V60H42V59H43V60H45V61H49V60H52V61H56V60H57V59H59V60H62V61H63V60H66V61H70V60H73V61H76V60H77V59H80V60H81V61H84V60H87V61H91V60H94V61H95V60H98V59H100V60H101V61H105V60H108V61H112V60H114V59H115V60H122V61H126V60H129V61H133V59H136V60H138V61H140V60H143V61H147V60H150V61H152V60H154V59H157V61H161V60H164V61H168V60H175V59H176V60H178V61H182V60H185V61H189V60H190V59H192V60H195V61H196V60H199V61H203V60H206V61H209V60H210V59H213V60H214V61H217V60H220V61H224V60H227V61H228V60H231V59H233V60H234V61H238V60H241V61H245V60H247V59H248V60H255V61H259V60H262V61H266V59H269V60H271V61H273V60H276V61H280V60H283V61H285V60H287V59H290V61H294V60H297V61H301V60H308V59H309V60H311V61H315V60H318V61H322V60H323V59H325V60H328V61H329V60H332V61H336V60H339V61H342V60H343V59H346V60H347V61H350V60H353V61H357V60H360V61H361V60H364V59H366V60H367V61H371V60H374V61H378V60H380V59H381V60H388V61H392V60H395V61H399V59H402V60H404V61H406V60H409V61H413V60H416V61H418V60H420V59H423V61H427V60H430V61H434V60H441V59H442V60H444V61H448V60H451V61H455V60H456V59H458V60H461V61H462V60H465V61H469V60H472V61H475V60H476V59H479V60H480V61H483V60H486V61H490V60H493V61H494V60H497V59H499V60H500V69z"/><path fill="var(--grass)" d="M0 68h500v22H0z"/><path fill="var(--grass-3)" d="M0 70h3v1h-3zM53 81h3v1h-3zM106 74h3v1h-3zM159 85h3v1h-3zM212 78h3v1h-3zM265 71h3v1h-3zM318 82h3v1h-3zM371 75h3v1h-3zM424 86h3v1h-3zM477 79h3v1h-3zM36 72h3v1h-3zM89 83h3v1h-3zM142 76h3v1h-3zM195 87h3v1h-3zM248 80h3v1h-3zM301 73h3v1h-3zM354 84h3v1h-3zM407 77h3v1h-3zM460 70h3v1h-3zM19 81h3v1h-3zM72 74h3v1h-3zM125 85h3v1h-3zM178 78h3v1h-3zM231 71h3v1h-3zM284 82h3v1h-3zM337 75h3v1h-3zM390 86h3v1h-3zM443 79h3v1h-3zM2 72h3v1h-3zM55 83h3v1h-3zM108 76h3v1h-3zM161 87h3v1h-3zM214 80h3v1h-3zM267 73h3v1h-3zM320 84h3v1h-3zM373 77h3v1h-3zM426 70h3v1h-3zM479 81h3v1h-3zM38 74h3v1h-3zM91 85h3v1h-3zM144 78h3v1h-3zM197 71h3v1h-3zM250 82h3v1h-3zM303 75h3v1h-3zM356 86h3v1h-3zM409 79h3v1h-3zM462 72h3v1h-3zM21 83h3v1h-3zM74 76h3v1h-3zM127 87h3v1h-3zM180 80h3v1h-3zM233 73h3v1h-3zM286 84h3v1h-3zM339 77h3v1h-3zM392 70h3v1h-3zM445 81h3v1h-3zM4 74h3v1h-3zM57 85h3v1h-3zM110 78h3v1h-3zM163 71h3v1h-3z"/>
+        </svg>
+
+        <!-- Who is there already: --x is how far from the middle, --y how far from the bottom. Take away, add, change their hair. -->
+        <div class="lawn">
+          <px-place style="--x: -142; --y: 24" model="house"></px-place>
+          <px-outdoor style="--x: -164; --y: 21"></px-outdoor>
+          <px-outdoor style="--x: -120; --y: 22" model="bush"></px-outdoor>
+          <px-outdoor style="--x: 150; --y: 22" model="pine"></px-outdoor>
+          <px-outdoor style="--x: 168; --y: 18"></px-outdoor>
+          <px-person class="person" style="--x: -99; --y: 16" look="tom" hold="flower" label="Tom"></px-person>
+          <px-person class="person" style="--x: -80; --y: 20" look="sofia" pose="wave" label="Sofia"></px-person>
+          <px-person class="person" style="--x: -60; --y: 15" look="omar" hold="coffee" label="Omar"></px-person>
+          <px-person class="person" style="--x: 61; --y: 18" look="mira" label="Mira"></px-person>
+          <px-person class="person" style="--x: 80; --y: 14" look="lucas" hold="gift" label="Lucas"></px-person>
+          <svg style="--x: 0; --y: 14; width: calc(56*var(--px)); height: calc(30*var(--px))" viewBox="0 0 56 30" shape-rendering="crispEdges" aria-hidden="true">
+            <path fill="var(--px-line)" d="M1 13h54v1h1v5h-1v10h-3V20H4v9H1V19H0v-5h1z"/><path fill="var(--px-paper)" d="M1 14h54v4H1z"/><path fill="var(--px-accent)" d="M1 18h4v2H1zM9 18h4v2H9zM17 18h4v2h-4zM25 18h4v2h-4zM33 18h4v2h-4zM41 18h4v2h-4zM49 18h4v2h-4z"/><path fill="var(--px-paper-shade)" d="M5 18h4v2H5zM13 18h4v2h-4zM21 18h4v2h-4zM29 18h4v2h-4zM37 18h4v2h-4zM45 18h4v2h-4zM53 18h2v2h-2z"/>
+            <path fill="var(--px-line)" d="M5 8h5v5H5zM12 9h4v4h-4zM44 9h4v4h-4z"/><path fill="var(--px-yellow)" d="M6 9h3v3H6z"/><path fill="var(--px-blue)" d="M13 10h2v2h-2z"/><path fill="var(--px-accent-light)" d="M45 10h2v2h-2z"/>
+          </svg>
+          <px-icon style="--x: -1; --y: 30" name="cake"></px-icon>
+          <div class="you" style="--x: -38; --y: 11"><span class="px-tag" data-tone="accent">Ada</span><px-person class="person" look="hana" pose="jump" shirt="var(--px-yellow)" label="Ada"></px-person></div>
+          <div class="you" style="--x: 40; --y: 11" id="you"><span class="px-tag">You?</span><span class="place"></span></div>
+          <px-cat style="--x: 14; --y: 3" wear="hat"></px-cat>
+        </div>
+      </section>
+
+      <section class="evening">
+        <h2>How it goes</h2>
+        <ol class="notes" role="list" tabindex="0" aria-label="The evening, hour by hour">
+          <li data-at="18:00"><px-window model="note" fixed><px-icon name="boat"></px-icon><b>18:00 Drinks</b>Come by the lake side, the front door sticks.</px-window></li>
+          <li data-at="19:30"><px-window model="note" color="var(--px-accent-light)" fixed><px-icon name="soup"></px-icon><b>19:30 Long table</b>Pasta for everybody, and more pasta.</px-window></li>
+          <li data-at="21:00"><px-window model="note" fixed><px-icon name="cake"></px-icon><b>21:00 Cake</b>Thirty candles. Bring air.</px-window></li>
+          <li data-at="22:00"><px-window model="note" color="var(--px-accent-light)" fixed><px-icon name="music"></px-icon><b>22:00 Dancing</b>Only songs you asked for, here below.</px-window></li>
+          <li data-at="01:00"><px-window model="note" fixed><px-icon name="taxi"></px-icon><b>01:00 Last bus</b>It stops outside, for the station.</px-window></li>
+        </ol>
+      </section>
+
+      <section class="way">
+        <h2>How to get there</h2>
+        <!-- 270 by 96 pixels. Each way is a line from its start to the door, and someone walks on it. -->
+        <div class="map" id="map">
+          <svg viewBox="0 0 270 96" shape-rendering="crispEdges" aria-hidden="true">
+            <path fill="var(--grass-2)" d="M0 0h70v24H0zM102 60h34v36h-34zM0 88h60v8H0zM110 0h56v22h-56z"/><path fill="var(--lake)" d="M210 0H270v2H210zM213 2H270v2H213zM215 4H270v2H215zM217 6H270v2H217zM217 8H270v2H217zM217 10H270v2H217zM216 12H270v2H216zM201 14H270v2H201zM200 16H270v2H200zM199 18H270v2H199zM198 20H270v2H198zM198 22H270v2H198zM198 24H270v2H198zM198 26H270v2H198zM198 28H270v2H198zM198 30H270v2H198zM197 32H270v2H197zM195 34H270v2H195zM193 36H270v2H193zM190 38H270v2H190zM189 40H270v2H189zM187 42H270v2H187zM187 44H270v2H187zM188 46H270v2H188zM190 48H270v2H190zM192 50H270v2H192zM194 52H270v2H194zM197 54H270v2H197zM199 56H270v2H199zM200 58H270v2H200zM200 60H270v2H200zM200 62H270v2H200zM200 64H270v2H200zM199 66H270v2H199zM199 68H270v2H199zM199 70H270v2H199zM200 72H270v2H200zM201 74H270v2H201zM201 76H270v2H201zM202 78H270v2H202zM202 80H270v2H202zM201 82H270v2H201zM199 84H270v2H199zM197 86H270v2H197zM194 88H270v2H194zM191 90H270v2H191zM189 92H270v2H189zM188 94H270v2H188z"/><path fill="var(--shine)" d="M206 20h9v1h-9zM228 34h7v1h-7zM214 52h11v1h-11zM240 66h8v1h-8zM226 82h9v1h-9zM246 14h6v1h-6z"/>
+            <path class="edge" d="M0 78H96V52H142V74H190M84 30V52H96"/><path class="road" d="M0 78H96V52H142V74H190M84 30V52H96"/>
+            <path class="route" id="route"/>
+          </svg>
+          <px-outdoor class="on" style="--x: -112; --y: 40"></px-outdoor><px-outdoor class="on" style="--x: -96; --y: 48" model="pine"></px-outdoor><px-outdoor class="on" style="--x: -122; --y: 62" model="bush"></px-outdoor>
+          <px-outdoor class="on" style="--x: 24; --y: 36" model="pine"></px-outdoor><px-outdoor class="on" style="--x: 38; --y: 42"></px-outdoor><px-outdoor class="on" style="--x: -14; --y: 92" model="bush"></px-outdoor>
+          <px-place class="on" style="--x: 104; --y: 48" model="lighthouse"></px-place>
+          <px-place class="on" style="--x: -51; --y: 30" model="market" label="The station"></px-place>
+          <px-place class="on" style="--x: 55; --y: 70" color="var(--px-accent)" label="The Old Boathouse"></px-place>
+          <span class="px-tag on" data-tone="paper" style="--x: -51; --y: 40">Station</span>
+          <span class="px-tag on" data-tone="accent" style="--x: 55; --y: 87">Here</span>
+          <px-icon class="on" id="walker" name="train"></px-icon>
+        </div>
+        <div class="ways">
+          <px-disks label="How do you come?" value="train" id="how">
+            <px-disk value="train" panel="by-train" color="var(--px-accent)" icon="..####../.######./.#....#./.#....#./.######./.#.##.#./.######./.#....#.">By train</px-disk>
+            <px-disk value="car" panel="by-car" color="var(--px-yellow)" icon="......../..####./.#.##.#/########/########/.##..##./........">By car</px-disk>
+            <px-disk value="foot" panel="on-foot" color="var(--px-blue)" icon="...##.../...##.../.######/.#.##.#/...##.../..#..#../.##..##.">On foot</px-disk>
+          </px-disks>
+          <px-window id="by-train" heading="Ten minutes from the station" fixed>Trains stop at Port Vale every half hour. Go down the hill, then keep the lake on your left. The last one leaves at 00:40, the bus at 01:00 takes you to the night coach.</px-window>
+          <px-window id="by-car" heading="Leave it at the mill" fixed hidden>Take the lake road up to the mill: the field in front of it is ours for the night. Drinking? Tell us in the answer, we have two sofas and a tent.</px-window>
+          <px-window id="on-foot" heading="Through the village" fixed hidden>From the market square it is a short walk. After dark take a torch, the last bit has no lamps. Good shoes too: the grass is wet by ten.</px-window>
+        </div>
+        <p class="after"><a class="px-button" data-tone="paper" id="open-map" target="_blank" rel="noopener"><px-icon name="map"></px-icon> Open in maps</a></p>
+      </section>
+
+      <section class="answer" id="answer">
+        <h2 id="answer-title">Are you coming?</h2>
+        <div class="both" id="both">
+          <px-window heading="Your answer" fixed>
+            <form id="reply" action="mailto:ada@example.com" method="post">
+              <label class="px-label">Your name <input class="px-field" name="name" autocomplete="name" maxlength="40" required></label>
+              <px-disks name="answer" label="Will you be there?" value="Yes">
+                <px-disk value="Yes" color="var(--px-leaf)" icon=".......#/......##/.....##./#...##../##.##.../.###..../..#.....">I will be there</px-disk>
+                <px-disk value="Maybe" color="var(--px-yellow)" icon="..####../.##..##./....##../...##.../......../...##.../...##...">I hope so</px-disk>
+                <px-disk value="No" color="var(--px-accent)" icon="##...##./.##.##../..###.../...#..../..###.../.##.##../##...##.">I cannot</px-disk>
+              </px-disks>
+              <div class="pair" data-coming>
+                <px-counter name="guests" min="1" max="6" value="1">How many are you?</px-counter>
+                <label class="px-label">What do you eat?
+                  <select class="px-field" name="food"><option>Everything</option><option>No meat</option><option>Nothing from animals</option><option>No gluten</option></select>
+                </label>
+              </div>
+              <label class="px-label" data-coming>A song to dance to <input class="px-field" name="song" maxlength="80"></label>
+              <label class="px-label">Anything else? <textarea class="px-field" name="words" maxlength="600"></textarea></label>
+              <button class="px-button" data-tone="accent">Send the answer</button>
+            </form>
+          </px-window>
+          <div>
+            <div class="ticket" aria-live="off">
+              <px-person portrait id="face"></px-person>
+              <div><h3 id="ticket-name">Your name here</h3><p id="ticket-guests">One place</p><button type="button" class="link" id="another">Another face</button></div>
+              <hr>
+              <p class="fine"><b id="ticket-day"></b><br><span id="ticket-where"></span></p>
+              <px-seal model="wax" icon="heart" empty id="seal"></px-seal>
+            </div>
+            <div class="after">
+              <button type="button" class="px-button" data-tone="paper" data-do="calendar"><px-icon name="calendar"></px-icon> Add to calendar</button>
+              <button type="button" class="px-button" data-tone="paper" data-do="share"><px-icon name="share"></px-icon> Tell a friend</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="questions">
+        <h2>Before you ask</h2>
+        <!-- With the same name, only one of them is open. -->
+        <div>
+          <px-chest name="questions" model="parcel" heading="A present?">No, thank you. If you really want, a plant that is hard to kill.</px-chest>
+          <px-chest name="questions" model="parcel" heading="Can children come?">Yes. There is a room upstairs with beds and a door that closes.</px-chest>
+          <px-chest name="questions" model="parcel" heading="What if it rains?">The boathouse has a roof, most of the time. We dance inside.</px-chest>
+          <px-chest name="questions" model="parcel" heading="What do I wear?">Something you can sit on the grass with.</px-chest>
+        </div>
+      </section>
+    </main>
+    <footer>Ada and her boathouse are only an example. Made with <a href="https://massolinii.it/projects/pixel-objects/">Pixel Objects by massolinii</a>.</footer>
+
+    <script type="module">
+      const find = selector => document.querySelector(selector), all = selector => [...document.querySelectorAll(selector)]
+      const { notify } = PixelObjects
+
+      // --- The day: everything comes from <time id="when"> --------------------
+      const when = find('#when'), where = find('#where').textContent.trim(), name = find('h1').textContent
+      const from = new Date(when.dateTime), until = new Date(when.dataset.until), timeZone = when.dataset.zone
+      const say = (date, options) => new Intl.DateTimeFormat('en-GB', { timeZone, ...options }).format(date)
+      const day = say(from, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), hour = say(from, { hour: '2-digit', minute: '2-digit' })
+      when.textContent = `${day}, from ${hour}`
+      find('#ticket-day').textContent = `${day}, ${hour}`
+      find('#ticket-where').textContent = where
+      find('#open-map').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(where)}`
+
+      find('#countdown').setAttribute('until', when.dateTime)
+
+      if (Date.now() > until) {
+        find('#actions').hidden = find('#both').hidden = find('#countdown').hidden = true
+        find('#answer-title').textContent = 'It was a lovely evening. Thank you for coming.'
+      } else if (Date.now() > from - 6 * 3600000) {
+        // On the day the notes say where the evening is.
+        const now = say(Date.now(), { hour: '2-digit', minute: '2-digit' }), late = time => time < '12:00' ? `2${time}` : time
+        const note = all('.notes li').findLast(({ dataset }) => late(dataset.at) <= late(now))
+        note?.append(Object.assign(document.createElement('span'), { className: 'px-tag', textContent: 'Now' }))
+      }
+
+      const open = (href, download = '') => Object.assign(document.createElement('a'), { href, ...download && { download } }).click()
+      /** A file that every calendar can open. */
+      function calendar() {
+        const stamp = date => date.toISOString().replace(/[-:]|\.\d+/g, ''), plain = words => words.replace(/[\\,;]/g, '\\$&')
+        const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pixel Objects//Party//EN', 'BEGIN:VEVENT', `UID:${stamp(from)}@${location.hostname || 'party'}`, `DTSTAMP:${stamp(new Date())}`, `DTSTART:${stamp(from)}`, `DTEND:${stamp(until)}`, `SUMMARY:${plain(name)}`, `LOCATION:${plain(where)}`,
+          `URL:${location.href.split('#')[0]}`, 'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', `DESCRIPTION:${plain(name)}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR']
+        const file = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar' }))
+        open(file, `${name.toLowerCase().replace(/\W+/g, '-')}.ics`)
+        setTimeout(() => URL.revokeObjectURL(file), 1000)
+        notify('Open the file, and it is in your calendar.')
+      }
+      async function share() {
+        const page = { title: name, text: `${name}. ${day}, ${where}.`, url: location.href.split('#')[0] }
+        try {
+          if (navigator.share) await navigator.share(page)
+          else { await navigator.clipboard.writeText(`${page.text} ${page.url}`); notify('Copied. Paste it wherever your friends are.') }
+        } catch { /* Changed their mind. */ }
+      }
+      all('[data-do]').forEach(button => button.addEventListener('click', button.dataset.do === 'share' ? share : calendar))
+      find('#lights').addEventListener('change', ({ target }) => { document.documentElement.dataset.light = target.checked ? 'off' : 'on' })
+
+      // --- The way there: from the start of the line to the door ----------------
+      const WAYS = { train: ['train', 'M84 34V52H142V74H186'], car: ['car', 'M0 78H96V52H142V74H186'], foot: ['person', 'M62 78H96V52H142V74H186'] }
+      const route = find('#route'), walker = find('#walker'), still = matchMedia('(prefers-reduced-motion: reduce)')
+      let walk = 0
+      function lead() {
+        const [icon, line] = WAYS[find('#how').value]
+        route.setAttribute('d', line)
+        walker.setAttribute('name', icon)
+        clearInterval(walk)
+        const far = route.getTotalLength()
+        let at = still.matches ? far : 0
+        const step = () => {
+          const { x, y } = route.getPointAtLength(Math.min(at, far))
+          walker.style.setProperty('--x', Math.round(x) - 135)
+          walker.style.setProperty('--y', Math.round(y) + 2)
+          // At the door it takes a breath, then it shows the way again.
+          at = at > far + 40 ? 0 : at + 2
+        }
+        step()
+        if (!still.matches) walk = setInterval(step, 70)
+      }
+      find('#how').addEventListener('change', lead)
+      // It moves only while somebody can see it.
+      new IntersectionObserver(([{ isIntersecting }]) => { if (isIntersecting) lead(); else clearInterval(walk) }).observe(find('#map'))
+
+      // --- The answer ---------------------------------------------------------
+      const KEY = 'party', form = find('#reply'), button = find('#reply > .px-button'), count = ['No place', 'One place', 'Two places', 'Three places', 'Four places', 'Five places', 'Six places']
+      const read = () => Object.fromEntries(new FormData(form))
+      const kept = () => { try { return JSON.parse(localStorage.getItem(KEY)) } catch { return null } }
+      let sent = kept(), face = sent?.face ?? 0
+      /** The same name always gets the same face, until they ask for another. */
+      const seed = (name, face) => name + (face || '')
+
+      function draw() {
+        const { name, answer, guests } = read(), who = name.trim(), coming = answer !== 'No'
+        all('[data-coming]').forEach(field => { field.hidden = !coming })
+        find('#ticket-name').textContent = who || 'Your name here'
+        find('#ticket-guests').textContent = !coming ? 'We will miss you' : answer === 'Maybe' ? `${count[guests]}, maybe` : count[guests]
+        find('#face').setAttribute('seed', seed(who || 'you', face))
+        find('#face').setAttribute('mood', coming ? '' : 'worried')
+        find('#seal').toggleAttribute('empty', !sent)
+        button.textContent = sent ? 'Send it again' : 'Send the answer'
+        if (sent) find('#actions a').textContent = 'Change your answer'
+        const place = find('#you')
+        if (sent && sent.answer !== 'No') place.innerHTML = '<span class="px-tag" data-tone="accent"></span><px-person class="person" pose="wave"></px-person>', place.firstChild.textContent = sent.name, place.lastChild.setAttribute('seed', seed(sent.name.trim(), sent.face))
+        else place.innerHTML = '<span class="px-tag">You?</span><span class="place"></span>'
+      }
+      form.addEventListener('input', draw)
+      find('#another').addEventListener('click', () => { face++; draw() })
+      form.addEventListener('submit', async event => {
+        event.preventDefault()
+        const answer = read(), words = Object.entries(answer).filter(([, value]) => value.trim()).map(([name, value]) => `${name[0].toUpperCase()}${name.slice(1)}: ${value}`).join('\n')
+        if (form.action.startsWith('mailto:')) {
+          // No server needed: it opens a mail with everything written in it.
+          open(`${form.action}?subject=${encodeURIComponent(`${name}: ${answer.answer}, ${answer.name}`)}&body=${encodeURIComponent(words)}`)
+        } else {
+          button.ariaBusy = 'true'
+          const { ok } = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } }).catch(() => ({}))
+          button.ariaBusy = null
+          if (!ok) return notify('It did not arrive. Try again in a moment.', { model: 'owl', urgent: true })
+        }
+        sent = { ...answer, face }
+        try { localStorage.setItem(KEY, JSON.stringify(sent)) } catch { /* Then it is only for this visit. */ }
+        draw()
+        notify(answer.answer === 'No' ? 'What a pity. Next year!' : form.action.startsWith('mailto:') ? 'Your mail is ready: press send there, and you are on the list.' : 'You are on the list. See you there!', { model: 'parrot', seconds: 9 })
+      })
+      if (sent) for (const [name, value] of Object.entries(sent)) if (form.elements[name]) form.elements[name].value = value
+      draw()
+    </script>
+  </body>
+</html>

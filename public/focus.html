@@ -1,0 +1,502 @@
+<!doctype html>
+<!-- An example made with Pixel Objects by massolinii. Keep it next to pixel-objects.js and make it yours.
+     It works as it is: open it, write what you have to do, press Start. Everything stays in the browser. -->
+<html lang="en" data-palette="orchard">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quiet Desk</title>
+    <meta name="description" content="A desk to get things done on: a timer, a list and a row of plants that grow while you work. Made with Pixel Objects by massolinii.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <script src="pixel-objects.js" defer blocking="render"></script>
+    <style>
+      :root { --sky: #cfe9ec; --far: #b4d3bd; --mid: #93bd8c; --near: #6f9f62; --cloud: #ffffffb8; --rain: #4c7f9a; }
+      [data-light='off'] { --sky: #1f2b4b; --far: #2b3d58; --mid: #27434d; --near: #1f3a39; --cloud: #ffffff1f; --rain: #8fb4d6; }
+      *, *::before, *::after { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      body { margin: 0; background: repeating-linear-gradient(90deg, var(--px-wall-shade, #c8d79a) 0 4px, var(--px-wall, #d5e2ac) 0 48px); color: var(--px-text, #33291f); font: 17px/1.5 'Trebuchet MS', system-ui, sans-serif; }
+      main { position: relative; isolation: isolate; overflow: clip; display: grid; gap: 28px; padding: 32px 20px 0; }
+      h1 { margin: 0; font: 500 clamp(38px, 4.4vw, 66px)/1 'Pixelify Sans', monospace; font-variant-ligatures: none; overflow-wrap: anywhere; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+      p { margin: 0; }
+
+      /* What you are doing, and the lamp */
+      .now { min-height: 190px; padding-right: 120px; }
+      .now p { margin-top: 12px; font-size: 20px; }
+      px-lamp { --px-wire: 100vh; position: absolute; right: 16px; top: 40px; }
+
+      /* The window: a pot for each round of the day, and it rains in there when you turn the rain on */
+      .view { position: relative; z-index: -1; align-self: center; margin: 4px; padding-top: 24px; background: var(--sky); box-shadow: 0 0 0 4px var(--px-line), 0 0 0 12px var(--px-paper), 0 0 0 16px var(--px-line), 8px 8px 0 16px var(--px-shadow); }
+      .view .land { position: absolute; left: 50%; bottom: 0; z-index: -1; width: 960px; margin-left: -480px; }
+      .glass { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+      .glass px-weather { position: absolute; right: 9%; top: 16px; }
+      .cloud { position: absolute; top: 34px; left: 12%; width: 72px; height: 16px; background: linear-gradient(var(--cloud) 0 0) 16px 0 / 32px 8px no-repeat, linear-gradient(var(--cloud) 0 0) 0 8px / 100% 8px no-repeat; animation: drift 90s steps(60) infinite alternate; }
+      .cloud + .cloud { top: 70px; left: 46%; animation-duration: 130s; }
+      @keyframes drift { to { translate: 240px 0; } }
+      .rain { position: absolute; inset: -96px 0 0; background: var(--rain); animation: rain .8s steps(12) infinite;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 24' shape-rendering='crispEdges'%3E%3Cpath d='M2 1h1v3H2zM13 9h1v3h-1zM20 17h1v3h-1zM27 5h1v3h-1zM7 15h1v3H7z'/%3E%3C/svg%3E") 0 0 / 128px 96px; }
+      @keyframes rain { to { translate: 0 96px; } }
+      .stars { display: none; }
+      [data-light='off'] .stars { display: inline; animation: twinkle 3s steps(1) infinite; }
+      @keyframes twinkle { 50% { opacity: .4; } }
+      .bars { position: absolute; inset: 0; z-index: -1; background: linear-gradient(var(--px-line) 0 0) 50% / 16px 100% no-repeat, linear-gradient(var(--px-line) 0 0) 0 38% / 100% 16px no-repeat; }
+      .bars::before { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--px-paper) 0 0) 50% / 8px 100% no-repeat, linear-gradient(var(--px-paper) 0 0) 0 calc(38% - 1.5px) / 100% 8px no-repeat; }
+      .pots { position: relative; display: flex; height: 100%; justify-content: space-evenly; align-items: end; min-height: 200px; margin: 0; padding: 0 8px; list-style: none; }
+      .pots li { display: grid; }
+      .pots[data-many] px-plant { margin-inline: calc(-3*var(--px)); }
+      .sill { position: absolute; inset: 100% -28px auto; height: 24px; background: linear-gradient(var(--px-line) 4px, var(--px-wood-light) 0 12px, var(--px-wood) 0 20px, var(--px-line) 0); box-shadow: 8px 8px 0 var(--px-shadow); }
+
+      /* The desk */
+      .top { position: relative; display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-top: 12px; }
+      .top px-cat { margin-bottom: -4px; }
+      .front { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: -28px; padding: 40px 0 28px; color: var(--px-on-wood); }
+      .front::before { content: ''; position: absolute; inset: 0 -100vw; z-index: -1; background: linear-gradient(var(--px-line) 4px, var(--px-wood-light) 0 16px, var(--px-line) 0 20px, var(--px-shadow) 0 28px, #0000 0), var(--px-wood); }
+      .front > * { flex: none; }
+      .front .px-button { min-width: 120px; }
+      #start { font-size: 26px; }
+      #time { font-size: 44px; line-height: 1; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
+
+      /* What hangs on the wall: today, the week, how you like it */
+      .board { display: grid; gap: 12px; justify-items: center; margin: -28px -20px 0; padding: 28px 20px 48px; background: var(--px-wood-shade); }
+      .board px-window { width: 100%; max-width: 560px; }
+      .board px-disks { order: -1; }
+      .add { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+      .add input { flex: 1; min-width: 0; }
+      .add button { flex: none; }
+      #list { display: grid; margin: 0 -16px; padding: 0; list-style: none; }
+      #list li { display: flex; align-items: center; min-height: 48px; padding: 0 8px 0 18px; border-top: 3px solid var(--px-paper-shade); }
+      #list li[aria-current] { background: var(--px-yellow); }
+      #list input[type='text'] { flex: 1; min-width: 0; margin-left: 8px; min-height: 40px; padding: 0 6px; border: 0; background: none; color: inherit; font: inherit; text-overflow: ellipsis; }
+      #list .done input[type='text'] { text-decoration: line-through 2px; opacity: .65; }
+      .grown { padding: 0 6px; font-weight: 700; white-space: nowrap; }
+      .grown px-icon { --px: 2px; vertical-align: -5px; }
+      .tool { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+      .tool px-icon { --px: 2px; }
+      .tool:hover { background: var(--px-paper-shade); }
+      :is(.tool, #list input):focus-visible { outline: 3px solid var(--px-line); outline-offset: -3px; }
+      .check { appearance: none; flex: none; position: relative; width: 24px; height: 24px; margin: 0; background: var(--px-paper); box-shadow: 0 0 0 3px var(--px-line); cursor: pointer; }
+      .check:checked { background: var(--px-leaf); }
+      .check:checked::before { content: ''; position: absolute; left: 3px; top: 10px; width: 3px; height: 6px; background: #fff; box-shadow: 3px 3px #fff, 6px 0 #fff, 9px -3px #fff, 12px -6px #fff; }
+      .empty { padding: 20px 0 8px; }
+      .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+      px-skyline { --px: 3px; width: 100%; }
+      dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 24px 0 0; }
+      dt { font-size: 15px; }
+      dd { margin: 0; font-size: 20px; font-weight: 700; }
+      .ways { display: grid; gap: 8px; }
+      #form { grid-template-columns: 1fr 1fr; gap: 12px 20px; }
+      #form > :nth-child(n + 3) { grid-column: 1 / -1; }
+      .ways :is(px-slider, px-switch) { --px: 3px; }
+      .ways px-slider { width: 100%; }
+      .ways > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 24px; padding-top: 12px; }
+      footer { padding: 16px 20px; background: var(--px-wood-shade); color: #fff; font-size: 15px; text-align: center; }
+      footer a { color: inherit; }
+      kbd { padding: 1px 7px 2px; border: 2px solid; font: inherit; font-size: 14px; }
+
+      @media (min-width: 1000px) {
+        main { grid-template: auto 1fr auto auto / minmax(0, 1fr) 440px; gap: 0 88px; min-height: max(100svh, 720px); padding: 0 max(40px, 50% - 640px); }
+        .now { min-height: 212px; padding: 36px 150px 0 0; }
+        px-lamp { right: calc(max(40px, 50% - 640px) + 560px); top: 48px; }
+        .view { align-self: stretch; margin: 28px 20px; }
+        .top { margin-top: 44px; }
+        .top px-cat { margin-right: 40px; }
+        .front { grid-column: 1 / -1; margin-top: 0; padding: 48px 0 36px; }
+        .front small { margin-left: auto; }
+        .board { display: contents; }
+        .board px-window { grid-area: 1 / 2 / 4; align-self: end; margin: 28px 0 176px; }
+        .board px-disks { grid-area: 3 / 2; align-self: end; justify-self: center; }
+        .scroll { max-height: calc(100svh - 590px); min-height: 200px; margin: 0 -16px; padding: 0 16px; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--px-line) var(--px-paper-shade); }
+      }
+      /* On a low screen the buttons are still there without scrolling. */
+      @media (min-width: 1000px) and (max-height: 820px) {
+        main { min-height: 100svh; }
+        h1 { font-size: 44px; -webkit-line-clamp: 2; }
+        .now { min-height: 148px; padding-top: 24px; }
+        px-lamp { top: 8px; }
+        .view { margin: 20px 20px 24px; padding-top: 12px; }
+        .pots { min-height: 180px; }
+        .top { margin-top: 12px; }
+        .front { padding: 36px 0 20px; }
+        .board px-window { margin: 16px 0 168px; }
+        .scroll { min-height: 116px; max-height: calc(100svh - 510px); }
+      }
+      @media (max-width: 999px) { .front small { display: none; } }
+      @media (max-width: 480px) { :is(.top, .pots, .glass) > * { --px: 3px; } .pots[data-many] { --px: 2px; } .pots { min-height: 160px; } }
+      @media (prefers-reduced-motion: reduce) { .cloud, .rain, .stars { animation: none !important; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="now">
+        <h1 id="task">Quiet Desk</h1>
+        <p id="say"></p>
+        <px-lamp beam="14" auto remember label="Desk light"></px-lamp>
+      </header>
+
+      <div class="view">
+        <div class="glass" aria-hidden="true">
+          <svg class="land" viewBox="0 0 240 54" shape-rendering="crispEdges"><path class="stars" fill="#fff" d="M12 8h1v1h-1zM29 19h1v1h-1zM41 6h1v1h-1zM58 14h1v1h-1zM77 5h1v1h-1zM91 18h1v1h-1zM108 9h1v1h-1zM126 16h1v1h-1zM139 4h1v1h-1zM152 21h1v1h-1zM166 11h1v1h-1zM181 5h1v1h-1zM194 17h1v1h-1zM211 9h1v1h-1zM226 20h1v1h-1z"/><path fill="var(--far)" d="M0 54V24H8V25H12V26H16V27H20V28H24V29H28V30H32V31H56V30H76V31H80V32H84V33H88V34H92V36H96V37H100V39H104V40H108V41H112V42H124V41H128V40H132V39H136V38H140V36H144V34H148V33H152V32H156V31H160V30H164V29H176V30H188V31H200V30H208V29H212V28H216V27H220V26H228V25H240V54z"/><path fill="var(--mid)" d="M0 54V41H6V42H15V43H18V44H24V45H36V44H39V43H42V42H45V41H48V40H51V39H54V37H57V36H60V35H66V34H75V35H84V36H102V35H120V36H123V37H126V38H129V39H132V40H135V42H138V43H141V44H144V45H159V44H165V43H168V42H174V41H198V40H204V39H210V38H213V37H216V36H219V35H222V34H225V33H228V32H240V54z"/><path fill="var(--near)" d="M0 54V43H18V42H24V41H30V40H38V41H42V42H46V43H48V44H52V45H58V46H80V47H88V48H90V47H98V46H100V45H104V44H106V43H110V42H136V41H152V42H156V43H158V44H162V45H164V46H170V47H176V46H194V47H206V46H210V45H214V44H216V43H220V42H224V41H236V42H240V54z"/></svg>
+          <i class="cloud"></i><i class="cloud"></i>
+          <px-weather id="sky"></px-weather>
+          <div class="rain" hidden></div>
+        </div>
+        <div class="bars"></div>
+        <ul class="pots" role="list" aria-label="Rounds of today"></ul>
+        <div class="sill"></div>
+      </div>
+
+      <div class="top">
+        <px-clock id="clock" timer="1500" paused label="Time left"></px-clock>
+        <px-cat id="cat"></px-cat>
+      </div>
+      <section class="front" aria-label="Timer">
+        <button type="button" class="px-button" id="start">Start</button>
+        <button type="button" class="px-button" data-tone="paper" id="skip">Give up</button>
+        <output id="time" aria-hidden="true"></output>
+        <p id="round"></p>
+        <small><kbd>Space</kbd> starts and stops, <kbd>N</kbd> writes a new one</small>
+      </section>
+
+      <section class="board" aria-label="Board">
+        <px-window id="today" heading="Today" fixed>
+          <form class="add" id="add">
+            <input class="px-field" name="task" aria-label="Something to do" placeholder="Something to do" maxlength="80" autocomplete="off">
+            <button class="px-button">Add</button>
+          </form>
+          <div class="scroll"><ul id="list" role="list"></ul></div>
+          <div class="foot"><span id="open"></span><button type="button" class="px-button" data-tone="paper" data-size="small" id="clear">Clear the done ones</button></div>
+        </px-window>
+
+        <px-window id="week" heading="The last seven days" fixed hidden>
+          <px-skyline label="Minutes of work for each day" height="44"></px-skyline>
+          <dl><div><dt>In all</dt><dd id="sum"></dd></div><div><dt>Best day</dt><dd id="best"></dd></div><div><dt>In a row</dt><dd id="row"></dd></div></dl>
+        </px-window>
+
+        <px-window id="ways" heading="How you like it" fixed hidden>
+          <form class="ways" id="form">
+            <px-slider name="focus" min="5" max="60" step="5" show unit=" min" color="var(--px-accent)">Work</px-slider>
+            <px-slider name="rest" min="1" max="20" show unit=" min" color="var(--px-leaf)">Break</px-slider>
+            <small>Every fourth break is three times as long.</small>
+            <px-slider name="rain" min="0" max="100" step="5" model="snail">Rain on the window</px-slider>
+            <div>
+              <px-counter name="goal" min="1" max="8">Rounds a day</px-counter>
+              <div class="ways">
+                <px-switch name="bell">Ring at the end</px-switch>
+                <px-switch name="tell">Notify me</px-switch>
+                <px-switch name="on">Go on by itself</px-switch>
+              </div>
+            </div>
+          </form>
+          <div class="foot"><button type="button" class="px-button" data-tone="paper" data-size="small" id="copy">Save a copy</button><button type="button" class="px-button" data-tone="paper" data-size="small" id="erase">Erase everything</button></div>
+        </px-window>
+
+        <px-disks label="Board" value="today">
+          <px-disk value="today" panel="today" color="var(--px-accent)" icon="......../.#.####./......../.#.####./......../.#.####.">Today</px-disk>
+          <px-disk value="week" panel="week" color="var(--px-blue)" icon="......##/......##/...##.##/...##.##/##.##.##/##.##.##/########">Week</px-disk>
+          <px-disk value="ways" panel="ways" color="var(--px-yellow)" icon="..#...../#######./..#...../......../.....#../#######./.....#..">Ways</px-disk>
+        </px-disks>
+      </section>
+    </main>
+
+    <dialog class="px-dialog" id="sure">
+      <px-window heading="Erase everything?" closable>
+        <p>Your list, your week and your plants will be gone. There is no way back.</p>
+        <button type="button" class="px-button" data-tone="accent" id="gone">Erase</button>
+        <button type="button" class="px-button" data-tone="paper" onclick="sure.close()">Keep it</button>
+      </px-window>
+    </dialog>
+    <footer>Nothing leaves this browser. Made with <a href="https://massolinii.it/projects/pixel-objects/">Pixel Objects by massolinii</a>.</footer>
+
+    <script type="module">
+      const find = selector => document.querySelector(selector)
+      const { notify } = PixelObjects
+      const KEY = 'quiet-desk', MINUTE = 60000, DAY = 86400000
+      /** Inside the frame of another page it only shows how things are. */
+      const alone = window === parent
+
+      // --- What is remembered ------------------------------------------------
+      const dayOf = (time = Date.now()) => new Date(time - new Date(time).getTimezoneOffset() * MINUTE).toISOString().slice(0, 10)
+      const start = () => ({
+        tasks: ['Write the first page', 'Answer Ada', 'Water the real plants'].map((name, index) => ({ id: index + 1, name, grown: 0, done: false })),
+        now: 1,
+        /** Minutes and rounds of every day. */
+        log: {},
+        /** A round is of work or of rest. While it goes, `ends` says when it stops; when it waits, `left` says how much there is. */
+        phase: 'focus', ends: 0, left: 25 * MINUTE,
+        ways: { focus: 25, rest: 5, goal: 4, rain: 0, bell: true, tell: false, on: false },
+      })
+      const load = () => {
+        try { return { ...start(), ...JSON.parse(localStorage.getItem(KEY)) } } catch { return start() }
+      }
+      const save = () => { try { localStorage.setItem(KEY, JSON.stringify(desk)) } catch { /* Private windows may keep nothing: it still works until you close it. */ } }
+      let desk = load()
+
+      const today = () => desk.log[dayOf()] ?? { minutes: 0, grown: 0 }
+      const task = () => desk.tasks.find(({ id, done }) => id === desk.now && !done)
+      const total = (phase = desk.phase) => MINUTE * (phase === 'focus' ? desk.ways.focus : phase === 'long' ? desk.ways.rest * 3 : desk.ways.rest)
+      const left = () => desk.ends ? Math.max(0, desk.ends - Date.now()) : desk.left
+      const working = () => desk.phase === 'focus'
+      const begun = () => Boolean(desk.ends) || desk.left < total()
+
+      // --- The timer ---------------------------------------------------------
+      /** Browsers slow down the clocks of a tab you are not looking at, but not the ones of a worker. */
+      const beat = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 250)'])))
+      beat.onmessage = () => {
+        if (!desk.ends) return
+        if (left()) tick()
+        // With the page open twice, only one of them ends the round.
+        else if (alone) (navigator.locks ? navigator.locks.request(KEY, finish) : finish())
+      }
+
+      function go() {
+        if (desk.ends) Object.assign(desk, { left: left(), ends: 0 })
+        else desk.ends = Date.now() + left()
+        wake()
+        change()
+      }
+      function next(phase, on = false) {
+        Object.assign(desk, { phase, left: total(phase) })
+        desk.ends = on ? Date.now() + desk.left : 0
+      }
+      function finish() {
+        const ended = desk.ends
+        desk = load()
+        if (desk.ends !== ended) return render()
+        const was = desk.phase, late = Date.now() - ended > MINUTE
+        if (was === 'focus') {
+          const day = dayOf(ended), { minutes, grown } = desk.log[day] ?? { minutes: 0, grown: 0 }
+          desk.log[day] = { minutes: minutes + desk.ways.focus, grown: grown + 1 }
+          if (task()) task().grown++
+          next((grown + 1) % 4 ? 'rest' : 'long', desk.ways.on && !late)
+        } else next('focus', desk.ways.on && !late)
+        change()
+        const words = late ? 'The round ended while you were away. The plant is on the sill.' : was === 'focus' ? `One more plant. Take ${total() / MINUTE} minutes.` : 'Back to the desk?'
+        notify(words, { model: was === 'focus' ? 'parrot' : 'owl', seconds: 12 })
+        if (late) return
+        if (desk.ways.bell) ring(was === 'focus' ? [523, 659, 784, 1047] : [784, 659])
+        if (desk.ways.tell && document.hidden) try { new Notification('Quiet Desk', { body: words, icon: 'favicon.svg', tag: KEY }) } catch { /* Phones do not allow it from a page. */ }
+      }
+
+      // --- Sounds, made here: no files to load --------------------------------
+      let sound, water
+      function wake() {
+        if (!alone) return
+        sound ??= new AudioContext()
+        sound.resume()
+      }
+      function ring(notes) {
+        wake()
+        notes.forEach((note, index) => {
+          const voice = sound.createOscillator(), loud = sound.createGain(), at = sound.currentTime + index * .16
+          voice.type = 'square'
+          voice.frequency.value = note
+          loud.gain.setValueAtTime(.05, at)
+          loud.gain.exponentialRampToValueAtTime(.0001, at + .3)
+          voice.connect(loud).connect(sound.destination)
+          voice.start(at)
+          voice.stop(at + .3)
+        })
+      }
+      /** Rain is noise without its highest and lowest notes. You hear it while the clock goes, and while you choose how much. */
+      function rain(heard) {
+        const loud = heard ? (desk.ways.rain / 100) ** 2 * .5 : 0
+        if (!sound || !water && !loud) return
+        if (!water) {
+          const drops = sound.createBuffer(1, sound.sampleRate * 4, sound.sampleRate), source = sound.createBufferSource(), low = sound.createBiquadFilter(), high = sound.createBiquadFilter()
+          const data = drops.getChannelData(0)
+          for (let at = 0; at < data.length; at++) data[at] = (Math.random() * 2 - 1) * (Math.random() < .002 ? 3 : .6)
+          Object.assign(source, { buffer: drops, loop: true })
+          low.type = 'lowpass'
+          low.frequency.value = 2400
+          high.type = 'highpass'
+          high.frequency.value = 380
+          water = sound.createGain()
+          water.gain.value = 0
+          source.connect(low).connect(high).connect(water).connect(sound.destination)
+          source.start()
+        }
+        water.gain.setTargetAtTime(loud, sound.currentTime, .3)
+      }
+
+      // --- What you see --------------------------------------------------------
+      const change = () => { save(); render() }
+      const clock = time => new Intl.DateTimeFormat([], { hour: '2-digit', minute: '2-digit' }).format(time)
+      const figures = time => { const seconds = Math.ceil(time / 1000); return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}` }
+      const hours = minutes => minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)}h${minutes % 60 ? ` ${minutes % 60}m` : ''}`
+      let shown = ''
+
+      function tick() {
+        document.title = begun() ? `${figures(left())} ${working() ? task()?.name ?? 'Work' : 'Break'}` : 'Quiet Desk'
+        find('#time').textContent = figures(left())
+        const growing = find('.pots .growing')
+        if (growing) growing.value = Math.max(4, Math.min(99, 100 * (1 - left() / total())))
+      }
+      function render() {
+        const { ways, phase, ends } = desk, { grown } = today(), going = Boolean(ends)
+        find('#task').textContent = working() ? task()?.name ?? (desk.tasks.some(({ done }) => !done) ? 'What comes first?' : 'What will you do?') : phase === 'long' ? 'A long break' : 'A short break'
+        find('#say').textContent = going ? `Until ${clock(ends)}.${working() ? '' : ' Stand up, look far.'}` : begun() ? 'Stopped. It waits for you.' : working() ? `${ways.focus} minutes on one thing, then a break.` : 'You earned it.'
+        find('#start').textContent = going ? 'Stop' : begun() ? 'Go on' : working() ? 'Start' : 'Start the break'
+        find('#skip').textContent = working() ? 'Give up' : 'Skip the break'
+        find('#skip').hidden = working() && !begun()
+        find('#round').textContent = grown >= ways.goal ? `${grown} today: all done, the rest is extra` : `${grown} of ${ways.goal} rounds today`
+        find('#cat').awake = !working()
+
+        // The clock is told only when something changed, or its seconds would start again.
+        const dial = find('#clock'), now = [phase, ends, desk.left, total()].join()
+        if (shown !== now) {
+          dial.paused = !going
+          dial.setAttribute('timer', left() / 1000)
+          dial.setAttribute('color', working() ? 'var(--px-accent)' : 'var(--px-leaf)')
+          shown = now
+        }
+
+        // One pot for each round of the day, and one more when you do not want to stop.
+        const pots = Math.min(8, Math.max(ways.goal, grown + (working() && begun() ? 1 : 0))), row = find('.pots'), kinds = ['flower', 'cactus', 'tree'], colors = ['accent', 'blue', 'yellow', 'coat']
+        const before = Math.max(0, grown + (working() && begun() ? 1 : 0) - pots)
+        row.toggleAttribute('data-many', pots > 5)
+        while (row.children.length > pots) row.lastElementChild.remove()
+        while (row.children.length < pots) row.append(Object.assign(document.createElement('li'), { innerHTML: '<px-plant></px-plant>' }))
+        ;[...row.children].forEach(({ firstElementChild: plant }, index) => {
+          const number = index + before, growing = number === grown && working() && begun()
+          plant.setAttribute('model', kinds[number % 3])
+          plant.setAttribute('pot', `var(--px-${colors[number % 4]})`)
+          plant.setAttribute('label', `Round ${number + 1}`)
+          plant.classList.toggle('growing', growing)
+          if (!growing) plant.value = number < grown ? 100 : 0
+        })
+        find('.rain').hidden = !ways.rain
+        weather()
+        drawList()
+        drawWeek()
+        for (const field of find('#form').elements) if (field.name in ways && field.localName.startsWith('px-')) {
+          if (field.localName === 'px-switch') field.checked = ways[field.name]
+          else field.setAttribute('value', ways[field.name])
+        }
+        rain(going && working())
+        tick()
+      }
+      const weather = () => find('#sky').setAttribute('model', desk.ways.rain ? 'cloud' : find('px-lamp').on ? 'sun' : 'moon')
+
+      const sign = (name, label, className) => `<button type="button" class="tool ${className}" aria-label="${label}" title="${label}"><px-icon name="${name}"></px-icon></button>`
+      function drawList() {
+        const list = find('#list'), open = desk.tasks.filter(({ done }) => !done)
+        // While you are writing in it, only what is around your words may change.
+        while (list.children.length > desk.tasks.length) list.lastElementChild.remove()
+        while (list.children.length < desk.tasks.length) list.append(Object.assign(document.createElement('li'), { innerHTML: `<input type="checkbox" class="check"><input type="text" maxlength="80"><span class="grown"></span>${sign('play', 'Work on this', 'pick')}${sign('trash', 'Delete', 'drop')}` }))
+        desk.tasks.forEach(({ id, name, grown, done }, index) => {
+          const item = list.children[index], [check, words, count, pick] = item.children, current = task()?.id === id
+          item.dataset.id = id
+          item.className = done ? 'done' : ''
+          item.ariaCurrent = current ? 'true' : null
+          check.checked = done
+          check.ariaLabel = `Done: ${name}`
+          if (words !== document.activeElement) words.value = name
+          words.ariaLabel = 'Name'
+          count.innerHTML = grown ? `<px-icon name="flower" label="Rounds:"></px-icon> ${grown}` : ''
+          pick.hidden = done || current
+        })
+        find('#open').textContent = open.length ? `${open.length} to do` : desk.tasks.length ? 'All done. Go outside.' : 'An empty list is a good list.'
+        find('#clear').hidden = open.length === desk.tasks.length
+      }
+      function drawWeek() {
+        const days = Array.from({ length: 7 }, (_, index) => dayOf(Date.now() - (6 - index) * DAY)), minutesOf = day => desk.log[day]?.minutes ?? 0
+        const name = (day, weekday) => new Intl.DateTimeFormat('en', { weekday, timeZone: 'UTC' }).format(new Date(day))
+        find('px-skyline').innerHTML = days.map((day, index) => `<px-tower value="${minutesOf(day)}"${index === 6 ? ' color="var(--px-accent)"' : ''}>${name(day, 'short')}</px-tower>`).join('')
+        const best = days.reduce((one, other) => minutesOf(other) > minutesOf(one) ? other : one)
+        find('#sum').textContent = hours(days.reduce((sum, day) => sum + minutesOf(day), 0))
+        find('#best').textContent = minutesOf(best) ? name(best, 'long') : 'None yet'
+        // Today still has time: it counts only once it has something.
+        let row = 0, back = minutesOf(dayOf()) ? 0 : 1
+        while (minutesOf(dayOf(Date.now() - (back + row) * DAY))) row++
+        find('#row').textContent = row === 1 ? '1 day' : `${row} days`
+      }
+
+      // --- What you do ---------------------------------------------------------
+      find('#start').addEventListener('click', go)
+      find('#skip').addEventListener('click', () => { next('focus'); change() })
+      find('#add').addEventListener('submit', event => {
+        event.preventDefault()
+        const field = event.target.elements.task, name = field.value.trim()
+        if (!name) return
+        const id = Math.max(0, ...desk.tasks.map(({ id }) => id)) + 1
+        desk.tasks.push({ id, name, grown: 0, done: false })
+        if (!task()) desk.now = id
+        field.value = ''
+        change()
+        find('#list').lastElementChild.scrollIntoView({ block: 'nearest' })
+      })
+      const itemOf = event => desk.tasks.find(({ id }) => id === Number(event.target.closest('li')?.dataset.id))
+      const first = () => { if (!task()) desk.now = desk.tasks.find(({ done }) => !done)?.id ?? 0 }
+      find('#list').addEventListener('change', event => {
+        const item = itemOf(event)
+        if (event.target.type === 'checkbox') item.done = event.target.checked
+        else if (event.target.value.trim()) item.name = event.target.value.trim()
+        first()
+        change()
+      })
+      find('#list').addEventListener('keydown', event => { if (event.key === 'Enter' && event.target.type === 'text') event.target.blur() })
+      find('#list').addEventListener('click', event => {
+        const button = event.target.closest('.tool'), item = itemOf(event)
+        if (!button) return
+        if (button.classList.contains('pick')) desk.now = item.id
+        else {
+          const place = desk.tasks.indexOf(item), { now } = desk
+          desk.tasks.splice(place, 1)
+          const bird = notify(`“${item.name}” is gone. `, { seconds: 8 })
+          const undo = Object.assign(document.createElement('button'), { type: 'button', className: 'px-button', textContent: 'Put it back' })
+          undo.dataset.size = 'small'
+          undo.addEventListener('click', () => { desk.tasks.splice(place, 0, item); desk.now = now; change(); bird.close() })
+          bird.append(undo)
+        }
+        first()
+        change()
+      })
+      find('#clear').addEventListener('click', () => { desk.tasks = desk.tasks.filter(({ done }) => !done); change() })
+
+      find('#form').addEventListener('input', event => {
+        const { name, localName, value, checked } = event.target, idle = !begun()
+        if (!(name in desk.ways)) return
+        desk.ways[name] = localName === 'px-switch' ? checked : Number(value)
+        if (idle) desk.left = total()
+        if (name === 'rain') wake()
+        if (name === 'bell' && checked) ring([523, 659, 784, 1047])
+        change()
+        if (name === 'rain') rain(true)
+        if (name === 'tell' && checked) ask()
+      })
+      find('#form').addEventListener('change', ({ target }) => { if (target.name === 'rain') setTimeout(() => rain(Boolean(desk.ends) && working()), 1500) })
+      async function ask() {
+        if (await globalThis.Notification?.requestPermission() === 'granted') return
+        desk.ways.tell = false
+        change()
+        notify('This browser said no to notifications. You can change that next to the address.', { model: 'owl', seconds: 8 })
+      }
+      find('#copy').addEventListener('click', () => {
+        const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([JSON.stringify(desk, null, 2)], { type: 'application/json' })), download: `quiet-desk-${dayOf()}.json` })
+        link.click()
+        URL.revokeObjectURL(link.href)
+      })
+      find('#erase').addEventListener('click', () => find('#sure').showModal())
+      find('#gone').addEventListener('click', () => {
+        desk = { ...start(), tasks: [], now: 0 }
+        find('#sure').close()
+        change()
+      })
+      find('px-lamp').addEventListener('change', weather)
+      addEventListener('keydown', event => {
+        if (event.ctrlKey || event.metaKey || event.altKey || document.querySelector('dialog[open]') || event.composedPath()[0].matches?.('input, button, a, textarea, summary')) return
+        if (event.code === 'Space') go()
+        else if (event.key === 'n') find('px-disks').value = 'today', find('#add').elements.task.focus()
+        else return
+        event.preventDefault()
+      })
+      addEventListener('storage', ({ key }) => { if (key === KEY) desk = load(), render() })
+      // A new day, or back from another tab.
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) render() })
+
+      // Yesterday's done ones are gone in the morning.
+      if (desk.day !== dayOf()) desk.tasks = desk.tasks.filter(({ done }) => !done || !desk.day), desk.day = dayOf()
+      first()
+      render()
+    </script>
+  </body>
+</html>

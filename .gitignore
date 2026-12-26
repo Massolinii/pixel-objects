@@ -1,0 +1,9 @@
+node_modules
+dist
+*.local
+.vscode
+lib
+public/pixel-objects.js
+
+test-results/
+playwright-report/
